@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Card from '#lib/components/Card.svelte';
-	import Joint from '#lib/components/Joint.svelte';
+	import Cover from '#lib/components/Cover.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import { kinds } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
@@ -39,36 +39,32 @@
 
 {#if item}
 	<article class="wrap">
-		<div class="piece on-blue">
-			<div class="row">
-				<a class="back" href="/#nabidky">Zpět na nabídky</a>
-				<button class="back" type="button" aria-pressed={saved} onclick={() => store.toggle(item.id)}>{saved ? 'Uloženo' : 'Uložit'}</button>
-			</div>
-			<div class="main">
-				<div>
-					<p class="who">{kinds[item.kind].verb}: {item.who}{item.verified ? ', ověřené IČO' : ''}</p>
-					<h1>{item.title}</h1>
-				</div>
-				<div class="mark"><Joint kind={item.kind} joined size={190} /></div>
-			</div>
+		<div class="row">
+			<a class="btn soft" href="/#nabidky">Zpět na nabídky</a>
+			<button class="btn soft" type="button" aria-pressed={saved} onclick={() => store.toggle(item.id)}>{saved ? 'Uloženo' : 'Uložit'}</button>
 		</div>
-
 		<div class="cols">
-			<dl>
-				<div class="pay"><dt>Odměna</dt><dd>{item.pay}</dd></div>
-				<div><dt>Místo</dt><dd>{item.place}</dd></div>
-				<div><dt>Začátek</dt><dd>{item.start}</dd></div>
-				<div><dt>Typ práce</dt><dd>{item.form}</dd></div>
-				<div><dt>Obor</dt><dd>{item.trade}</dd></div>
-			</dl>
 			<div class="text">
+				<div class="pic"><Cover trade={item.trade} size={150} /></div>
+				<p class="who">{kinds[item.kind].verb}: {item.who}</p>
+				<h1>{item.title}</h1>
 				<p class="lead">{item.text}</p>
 				{#if item.points.length}<ul>{#each item.points as p (p)}<li>{p}</li>{/each}</ul>{/if}
+			</div>
+			<aside>
+				<p class="pay">{item.pay}</p>
+				<dl>
+					<div><dt>Místo</dt><dd>{item.place}</dd></div>
+					<div><dt>Začátek</dt><dd>{item.start}</dd></div>
+					<div><dt>Typ práce</dt><dd>{item.form}</dd></div>
+					<div><dt>Obor</dt><dd>{item.trade}</dd></div>
+					{#if item.verified}<div><dt>IČO</dt><dd>Ověřené</dd></div>{/if}
+				</dl>
 				<div class="cta">
 					{#if own}
 						<button class="btn soft" type="button" onclick={remove}>Smazat nabídku</button>
 					{:else}
-						<Morph label={kinds[item.kind].contact} tone="blue" width={480}>
+						<Morph label={kinds[item.kind].contact} tone="blue" width={320}>
 							{#if sent}
 								<p class="ok" role="status">Formulář funguje, ale tohle je prototyp: zpráva se nikam neodeslala. Doručování přijde s účty.</p>
 							{:else}
@@ -82,7 +78,7 @@
 						</Morph>
 					{/if}
 				</div>
-			</div>
+			</aside>
 		</div>
 
 		<section aria-labelledby="sh">
@@ -98,32 +94,31 @@
 {/if}
 
 <style>
-	.piece { view-transition-name: piece; background: var(--blue); color: #fff; border-radius: var(--r-l); padding: clamp(22px, 3vw, 48px); min-height: min(560px, 68svh); display: flex; flex-direction: column; justify-content: space-between; gap: 64px; --joint-a: #fff; --joint-b: #7fa6ff; }
-	.row { display: flex; justify-content: space-between; }
-	.back { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; background: rgb(0 0 0 / 0.16); color: #fff; font-weight: 600; text-decoration: none; transition: background-color 0.2s; }
-	.back:hover { background: rgb(0 0 0 / 0.3); }
-	.main { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; }
-	.who { font-size: 1.15rem; margin-bottom: 16px; }
-	h1 { font-size: clamp(2.3rem, 5.6vw, 5.4rem); max-width: 13em; letter-spacing: -0.035em; line-height: 1; overflow-wrap: break-word; }
-	.cols { display: grid; grid-template-columns: 1fr 1.7fr; gap: 56px clamp(40px, 7vw, 128px); padding: clamp(48px, 6vw, 96px) clamp(0px, 3vw, 48px); }
-	dl { display: grid; gap: 22px; align-content: start; }
+	.row { display: flex; justify-content: space-between; padding: 8px 0 16px; }
+	.row .btn { min-height: 44px; }
+	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
+	.pic { view-transition-name: piece; height: clamp(190px, 25vw, 290px); border-radius: var(--r-l); overflow: hidden; }
+	.who { margin-top: 26px; color: var(--muted); }
+	h1 { margin-top: 4px; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.1; overflow-wrap: break-word; }
+	.lead { margin-top: 18px; font-size: 1.1rem; line-height: 1.6; max-width: 64ch; white-space: pre-line; overflow-wrap: break-word; }
+	.text ul { margin-top: 22px; display: grid; gap: 9px; }
+	.text li { position: relative; padding-left: 28px; }
+	.text li::before { content: ''; position: absolute; left: 2px; top: 0.35em; width: 12px; height: 6px; border: solid var(--blue); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+	aside { position: sticky; top: 20px; z-index: 3; padding: 24px 18px 18px; border: 1.5px solid var(--line); border-radius: var(--r-l); background: #fff; }
+	.pay { padding: 0 6px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--blue); }
+	dl { margin: 16px 6px 22px; display: grid; gap: 10px; }
+	dl div { display: flex; justify-content: space-between; gap: 20px; }
 	dt { color: var(--muted); }
-	dd { margin: 0; font-weight: 650; font-size: 1.15rem; }
-	.pay dd { font-size: clamp(1.7rem, 2.7vw, 2.5rem); font-weight: 700; font-stretch: 110%; letter-spacing: -0.025em; line-height: 1.1; color: var(--blue); }
-	.lead { font-size: clamp(1.25rem, 1.7vw, 1.6rem); line-height: 1.45; max-width: 36em; white-space: pre-line; overflow-wrap: break-word; }
-	.text { min-width: 0; }
-	.text ul { margin-top: 36px; display: grid; gap: 14px; }
-	.text li { position: relative; padding-left: 34px; font-weight: 500; }
-	.text li::before { content: ''; position: absolute; left: 0; top: 0.35em; width: 18px; height: 14px; background: var(--blue); border-radius: 3px 7px 7px 3px; }
-	.cta { min-height: 52px; margin-top: 44px; }
-	form { display: grid; gap: 16px; padding: 4px 8px 8px; }
+	dd { margin: 0; font-weight: 600; text-align: right; }
+	.cta :global(.morph), .cta :global(.pill), .cta .btn { width: 100%; }
+	form { display: grid; gap: 14px; padding: 2px 4px 4px; }
 	form .field :is(input, textarea) { background: #fff; color: var(--ink); }
-	.ok { padding: 8px 10px 12px; max-width: 40ch; }
-	section { padding: 56px 0; }
-	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
-	.none { padding-block: 12vh; display: grid; gap: 32px; justify-items: start; }
+	.ok { padding: 4px 8px 10px; }
+	section { padding: 72px 0 40px; }
+	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+	.none { padding-block: 12vh; display: grid; gap: 24px; justify-items: start; }
 	@media (max-width: 860px) {
 		.cols, .grid { grid-template-columns: minmax(0, 1fr); }
-		.mark { display: none; }
+		aside { position: relative; top: 0; }
 	}
 </style>

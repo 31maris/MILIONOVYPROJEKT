@@ -40,6 +40,15 @@ Zdroj: [jobs.cz](https://www.jobs.cz/)
 | Ověření pomáhá, ale nesmí slibovat kvalitu | „Ověřené IČO“ říká přesně, co je ověřené |
 | Tugedr má základ zdarma a platí se viditelnost | Start 0 Kč, topování a členství Pro a VIP |
 
+## Vzhled podobných webů
+
+Prohlédnuto v prohlížeči: Tugedr, Taskrabbit a Supersoused.
+
+- Téma je vidět hned: malíř se štětcem, montáž nábytku s vrtačkou, opravář. Spojka má stěnu s nářadím.
+- Zadání nebo hledání je přímo v úvodu, bez dalšího kliknutí.
+- Střídmé nadpisy a víc karet v řadě, každá s obrázkem, odměnou a místem.
+- Tugedr a Taskrabbit při příchodu ukazují vyskakovací okno. To Spojka vynechává.
+
 ## Co zůstává otevřené
 
 - Ceny Pro, VIP a topování.

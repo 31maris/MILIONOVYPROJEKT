@@ -33,7 +33,7 @@
 				<button type="button" aria-pressed={f.kind === k} onclick={() => (f.kind = k)}>{label}</button>
 			{/each}
 		</div>
-		<Morph label="Obor" value={f.trade} width={380}>
+		<Morph label="Obor" value={f.trade} trade={f.trade} width={360}>
 			{#snippet children(close)}<Choices options={trades} any="Všechny obory" bind:value={f.trade} done={close} />{/snippet}
 		</Morph>
 		<Morph label="Místo" value={f.place} width={380}>
@@ -49,8 +49,8 @@
 	{#if shown.length}
 		<ul class="grid">
 			{#each shown as item (item.id)}
-				<li class={{ wide: item.boosted }} animate:flip={{ duration: 450, easing: cubicOut }} in:scale={{ start: 0.94, duration: 300 }}>
-					<Card {item} big={item.boosted} />
+				<li animate:flip={{ duration: 450, easing: cubicOut }} in:scale={{ start: 0.94, duration: 300 }}>
+					<Card {item} />
 				</li>
 			{/each}
 		</ul>
@@ -63,26 +63,26 @@
 </section>
 
 <style>
-	section { padding-top: clamp(88px, 11vw, 176px); scroll-margin-top: -60px; }
+	section { padding-top: clamp(64px, 7vw, 104px); scroll-margin-top: -40px; }
 	.title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px; }
-	h2 { max-width: 12em; }
-	.search { flex: 0 1 380px; min-width: min(100%, 260px); display: grid; gap: 6px; font-weight: 600; font-size: 0.95rem; }
-	.search input { min-height: 52px; border: 0; border-bottom: 3px solid var(--blue); border-radius: 0; background: none; font-size: 1.2rem; font-weight: 500; outline-offset: 6px; width: 100%; }
+	h2 { max-width: 16em; }
+	.search { flex: 0 1 320px; min-width: min(100%, 260px); display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+	.search input { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--line); border-radius: 99px; background: none; font-size: 1rem; font-weight: 500; width: 100%; }
 	.search input::placeholder { color: var(--muted); opacity: 1; }
-	.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 44px 0 28px; }
-	.seg { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px; border-radius: 99px; background: var(--sky); margin-right: 10px; }
-	.seg button { position: relative; min-height: 42px; padding: 0 20px; font-weight: 600; border-radius: 99px; transition: color 0.25s; }
+	.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 26px 0 22px; }
+	.seg { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 99px; background: var(--sky); margin-right: 8px; }
+	.seg button { position: relative; min-height: 40px; padding: 0 17px; font-weight: 600; border-radius: 99px; transition: color 0.25s; }
 	.seg button[aria-pressed='true'] { color: #fff; }
-	.seg i { position: absolute; inset: 5px auto 5px 5px; width: calc((100% - 10px) / 4); border-radius: 99px; background: var(--blue); transform: translateX(calc(var(--i) * 100%)); transition: transform 0.5s var(--spring); }
+	.seg i { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 4); border-radius: 99px; background: var(--blue); transform: translateX(calc(var(--i) * 100%)); transition: transform 0.5s var(--spring); }
 	.clear { min-height: 44px; padding: 0 10px; font-weight: 600; color: var(--blue); text-decoration: underline; text-underline-offset: 5px; }
 	.n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-	.wide { grid-column: span 2; }
-	.empty { display: grid; justify-items: start; gap: 24px; padding: 48px 0; font-size: 1.3rem; max-width: 34em; }
-	@media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	@media (max-width: 680px) {
+	.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+	.empty { display: grid; justify-items: start; gap: 24px; padding: 32px 0; font-size: 1.1rem; max-width: 34em; }
+	@media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+	@media (max-width: 840px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 560px) {
 		.grid { grid-template-columns: minmax(0, 1fr); }
-		.wide { grid-column: auto; }
+		.search { flex-basis: 100%; }
 		.seg { width: 100%; margin: 0; }
 		.seg button { padding: 0 4px; }
 		.n { margin-left: 0; width: 100%; }

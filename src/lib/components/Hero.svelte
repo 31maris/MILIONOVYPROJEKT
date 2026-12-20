@@ -1,169 +1,95 @@
 <script lang="ts">
-	import { fly } from 'svelte/transition';
 	import { places, trades } from '../data';
-	import { count, filters, match, store, type KindFilter } from '../store.svelte';
+	import { count, filters, match, store } from '../store.svelte';
 	import Choices from './Choices.svelte';
 	import Morph from './Morph.svelte';
+	import Tool from './Tool.svelte';
 
-	let side = $state<'' | 'lidi' | 'praci'>('');
-	let target = $state('');
-	let want = $state('');
+	let kind = $state<'prace' | 'clovek'>('prace');
 	let trade = $state('');
 	let place = $state('');
 
-	/* Tři spoje se stejným počtem bodů, aby se daly plynule přelít jeden v druhý. */
-	const shapes = {
-		cep: 'M-4 60 C20 60 40 60 62 60 C76 60 84 68 84 82 C84 105 84 135 84 158 C84 172 76 180 62 180 C40 180 20 180 -4 180 Z',
-		rybina: 'M-4 84 C20 74 44 62 66 52 C78 46 88 52 88 64 C88 100 88 140 88 176 C88 188 78 194 66 188 C44 178 20 166 -4 156 Z',
-		zamek: 'M-4 92 C8 92 14 70 44 70 C72 70 94 92 94 119 C94 120 94 120 94 121 C94 148 72 170 44 170 C14 170 8 148 -4 148 Z'
-	};
-	const picked = $derived(side === 'lidi' ? target : want);
-	const shape = $derived(picked.includes('projekt') ? shapes.rybina : picked.includes('firm') ? shapes.cep : shapes.zamek);
-
-	const kind = $derived<KindFilter>(
-		side === 'lidi' ? 'clovek' : want === 've firmě' ? 'firma' : want === 'na projektu' ? 'projekt' : 'prace'
-	);
 	const found = $derived(store.all.filter((l) => match(l, { kind, trade, place, form: '' })).length);
 	const addHref = $derived(
-		`/pridat?druh=${side === 'praci' ? 'clovek' : target === 'do projektu' ? 'projekt' : 'firma'}` +
+		`/pridat?druh=${kind === 'prace' ? 'clovek' : 'firma'}` +
 			(trade ? `&obor=${encodeURIComponent(trade)}` : '') +
 			(place ? `&misto=${encodeURIComponent(place)}` : '')
 	);
 
-	function open(s: 'lidi' | 'praci') {
-		trade = place = target = want = '';
-		side = s;
-	}
-	function show() {
+	function show(e: SubmitEvent) {
+		e.preventDefault();
 		filters.reset();
 		filters.kind = kind;
 		filters.trade = trade;
-		filters.place = place === 'Celá ČR' ? '' : place;
+		filters.place = place;
 		document.getElementById('nabidky')?.scrollIntoView();
 	}
 </script>
 
-{#snippet actions(light: boolean)}
-	<div class="actions">
-		{#if found}
-			<button class={["btn", { light }]} type="button" onclick={show}>Ukázat {count(found)}</button>
-			<a class="plain" href={addHref}>Přidat vlastní</a>
-		{:else}
-			<a class={["btn", { light }]} href={addHref}>Nic tu není, přidat první</a>
-		{/if}
+<section class="wrap hero" aria-labelledby="h">
+	<div class="lead">
+		<h1 id="h">Práce hledá ruce. <span>Ruce hledají práci.</span></h1>
+		<p>Řemesla, stavby, sklady, zahrady i brigády. Tady se potkají firmy, projekty a lidé, kteří to umějí udělat.</p>
+
+		<form onsubmit={show}>
+			<div class="seg" data-on={kind} role="group" aria-label="Co hledáš">
+				<button type="button" aria-pressed={kind === 'prace'} onclick={() => (kind = 'prace')}>Hledám práci</button>
+				<button type="button" aria-pressed={kind === 'clovek'} onclick={() => (kind = 'clovek')}>Hledám lidi</button>
+			</div>
+			<div class="fields">
+				<Morph label="Vyber obor" value={trade} {trade} width={360}>
+					{#snippet children(close)}<Choices options={trades} any="Všechny obory" bind:value={trade} done={close} />{/snippet}
+				</Morph>
+				<Morph label="Celá ČR" value={place} width={340}>
+					{#snippet children(close)}<Choices options={places.slice(0, -1)} any="Celá ČR" bind:value={place} done={close} />{/snippet}
+				</Morph>
+			</div>
+			{#if found}
+				<button class="btn go">Ukázat {count(found)}</button>
+			{:else}
+				<a class="btn go" href={addHref}>Nic tu není, přidat první</a>
+			{/if}
+		</form>
 	</div>
-{/snippet}
 
-<section class="wrap" aria-labelledby="h">
-	<h1 id="h">Spojka propojuje fyzickou práci s lidmi, kteří ji umějí</h1>
-	<div class="pair" data-side={side}>
-		<div class="piece work on-blue">
-			<h2><span>Práce </span><span>hledá </span><span>ruce.</span></h2>
-			{#if side === 'lidi'}
-				<div class="form" in:fly={{ y: 24, duration: 450, delay: 160 }}>
-					<div class="say">
-						<span>Hledám lidi</span>
-						<Morph label="kamkoliv" value={target} tone="white" width={300}>
-							{#snippet children(close)}<Choices options={['do firmy', 'do projektu']} any="kamkoliv" bind:value={target} done={close} />{/snippet}
-						</Morph>
-						<span>na obor</span>
-						<Morph label="jakýkoliv" value={trade} tone="white" width={360}>
-							{#snippet children(close)}<Choices options={trades} any="jakýkoliv" bind:value={trade} done={close} />{/snippet}
-						</Morph>
-						<span>v místě</span>
-						<Morph label="celá ČR" value={place} tone="white" width={360}>
-							{#snippet children(close)}<Choices options={places.slice(0, -1)} any="celá ČR" bind:value={place} done={close} />{/snippet}
-						</Morph>
-					</div>
-					{@render actions(true)}
-				</div>
-			{:else}
-				<div class="rest">
-					<p>Pro firmy a projekty, které potřebují někoho, kdo přijde a udělá to.</p>
-					<button class="btn light" type="button" onclick={() => open('lidi')}>Hledám lidi</button>
-				</div>
-			{/if}
-			<svg class="tab" viewBox="0 0 110 240" width="110" height="240" aria-hidden="true">
-				<path class="edge" d={shape} style="d:path('{shape}')" />
-				<rect width="1" height="240" />
-				<path d={shape} style="d:path('{shape}')" />
-			</svg>
-		</div>
-
-		<div class="piece hands">
-			<h2><span>Ruce </span><span>hledají </span><span>práci.</span></h2>
-			{#if side === 'praci'}
-				<div class="form" in:fly={{ y: 24, duration: 450, delay: 160 }}>
-					<div class="say">
-						<span>Umím obor</span>
-						<Morph label="jakýkoliv" value={trade} tone="white" width={360}>
-							{#snippet children(close)}<Choices options={trades} any="jakýkoliv" bind:value={trade} done={close} />{/snippet}
-						</Morph>
-						<span>a chci pracovat</span>
-						<Morph label="kdekoliv" value={want} tone="white" width={300}>
-							{#snippet children(close)}<Choices options={['ve firmě', 'na projektu']} any="kdekoliv" bind:value={want} done={close} />{/snippet}
-						</Morph>
-						<span>v místě</span>
-						<Morph label="celá ČR" value={place} tone="white" width={360}>
-							{#snippet children(close)}<Choices options={places.slice(0, -1)} any="celá ČR" bind:value={place} done={close} />{/snippet}
-						</Morph>
-					</div>
-					{@render actions(false)}
-				</div>
-			{:else}
-				<div class="rest">
-					<p>Pro řemeslníky, brigádníky i celé party, které mají volno a chuť.</p>
-					<button class="btn" type="button" onclick={() => open('praci')}>Hledám práci</button>
-				</div>
-			{/if}
-		</div>
+	<div class="wall on-blue" role="group" aria-label="Vyber obor podle nářadí">
+		{#each trades as t (t)}
+			<button type="button" class={['lifts', { taken: trade === t }]} aria-pressed={trade === t} onclick={() => (trade = trade === t ? '' : t)}>
+				<Tool trade={t} size={74} />
+				<span>{t}</span>
+			</button>
+		{/each}
 	</div>
 </section>
 
 <style>
-	h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	.pair { display: flex; gap: 10px; min-height: clamp(520px, calc(100svh - 124px), 780px); }
-	.piece {
-		position: relative; flex: 1 1 0; min-width: 0; border-radius: var(--r-l);
-		padding: clamp(24px, 3vw, 48px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
-		transition: flex-grow 0.75s var(--ease);
+	.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-top: 20px; }
+	h1 { font-size: clamp(2.2rem, 4.1vw, 3.4rem); line-height: 1.06; letter-spacing: -0.032em; font-stretch: 108%; }
+	h1 span { display: block; color: var(--blue); }
+	.lead > p { margin-top: 18px; max-width: 44ch; font-size: 1.1rem; color: var(--muted); }
+	form { position: relative; z-index: 3; display: grid; gap: 12px; margin-top: 32px; padding: 16px; max-width: 480px; border-radius: var(--r-l); border: 1.5px solid var(--line); background: #fff; }
+
+	.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: var(--sky); }
+	.seg::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 99px; background: #fff; transition: transform 0.45s var(--spring); }
+	.seg[data-on='clovek']::before { transform: translateX(100%); }
+	.seg button { position: relative; min-height: 42px; font-weight: 600; color: var(--muted); border-radius: 99px; transition: color 0.2s; }
+	.seg button[aria-pressed='true'] { color: var(--blue); }
+	.fields { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+	.fields :global(.pill) { width: 100%; }
+	.go { width: 100%; }
+
+	.wall {
+		display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: clamp(10px, 1.6vw, 20px); border-radius: var(--r-l); color: #fff;
+		background: radial-gradient(circle, #0039d2 2px, transparent 2.5px) 0 0 / 26px 26px var(--blue);
+		--ts: #0034c0; --t1: #fff; --t2: #a9c5ff; --t3: #071642;
 	}
-	.work { background: var(--blue); color: #fff; z-index: 1; animation: from-left 0.9s var(--spring) backwards; }
-	.hands { background: var(--sky); padding-left: calc(110px + 1.4vw); animation: from-right 0.9s var(--spring) backwards; }
-	.hands:focus-within { z-index: 2; }
-	[data-side='lidi'] .work, [data-side='praci'] .hands { flex-grow: 2.1; }
-	@keyframes from-left { from { transform: translateX(-28px); } }
-	@keyframes from-right { from { transform: translateX(28px); } }
+	.wall button { display: grid; justify-items: center; align-content: start; gap: 12px; padding: 20px 4px 14px; border-radius: var(--r-m); font-size: 0.92rem; font-weight: 600; line-height: 1.2; text-align: center; transition: background-color 0.25s; }
+	.wall button:hover, .wall button[aria-pressed='true'] { background: rgb(0 30 130 / 0.32); }
 
-	h2 {
-		font-size: clamp(3.4rem, min(8.2vw, 15.5svh), 8.6rem); line-height: 0.92; letter-spacing: -0.04em; font-weight: 750; font-stretch: 112%;
-		transition: font-stretch 0.75s var(--ease);
-	}
-	h2 span { display: block; }
-	.hands h2 { color: var(--blue); }
-	/* Písmo se stlačí, když ho sousední díl přitlačí. */
-	[data-side='lidi'] .hands h2, [data-side='praci'] .work h2 { font-stretch: 75%; }
-
-	.tab { position: absolute; left: calc(100% - 1px); top: 50%; margin-top: -120px; pointer-events: none; }
-	.tab { fill: var(--blue); }
-	.tab path { transition: d 0.6s var(--ease); }
-	.edge { stroke: #fff; stroke-width: 20; }
-
-	.rest { display: grid; gap: 24px; justify-items: start; }
-	.rest p { max-width: 30ch; font-size: 1.15rem; }
-	.form { display: grid; gap: 28px; }
-	.say { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; font-size: clamp(1.2rem, 1.7vw, 1.6rem); font-weight: 550; }
-	.say :global(.morph) { font-size: 1.0625rem; }
-	.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
-	.plain { font-weight: 600; text-underline-offset: 5px; padding: 10px 0; }
-
-	@media (max-width: 860px) {
-		.pair { flex-direction: column; min-height: 0; }
-		.piece { flex: none; gap: 32px; padding: 28px 22px 30px; }
-		.hands { padding-top: 128px; }
-		h2 { font-size: clamp(3.4rem, 19vw, 6.5rem); }
-		.tab { top: calc(100% - 1px); left: calc(50% + 120px); margin: 0; transform-origin: 0 0; transform: rotate(90deg); }
-		@keyframes from-left { from { transform: translateY(-20px); } }
-		@keyframes from-right { from { transform: translateY(20px); } }
+	@media (max-width: 900px) {
+		.hero { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+		form { max-width: none; }
+		.wall :global(svg) { width: 54px; height: 54px; }
+		.wall button { padding: 16px 2px 10px; font-size: 0.8rem; gap: 9px; }
 	}
 </style>

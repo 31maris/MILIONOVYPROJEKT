@@ -16,16 +16,22 @@ export interface Listing {
 	boosted?: boolean;
 }
 
-export const kinds: Record<Kind, { filter: string; verb: string; long: string; contact: string }> = {
-	firma: { filter: 'Firmy', verb: 'Firma hledá', long: 'Hledám lidi do firmy', contact: 'Mám zájem' },
-	projekt: { filter: 'Projekty', verb: 'Projekt hledá', long: 'Sháním lidi do projektu', contact: 'Chci se přidat' },
-	clovek: { filter: 'Lidé', verb: 'Nabízí se', long: 'Nabízím svoji práci', contact: 'Oslovit' }
+export const kinds: Record<Kind, { filter: string; one: string; verb: string; long: string; hint: string; contact: string }> = {
+	firma: { filter: 'Firmy', one: 'Firma', verb: 'Firma hledá', long: 'Hledám lidi do firmy', hint: 'Zaměstnání, brigáda nebo zakázka', contact: 'Mám zájem' },
+	projekt: { filter: 'Projekty', one: 'Projekt', verb: 'Projekt hledá', long: 'Sháním lidi do projektu', hint: 'Společná věc, třeba za podíl', contact: 'Chci se přidat' },
+	clovek: { filter: 'Lidé', one: 'Člověk', verb: 'Nabízí se', long: 'Nabízím svoji práci', hint: 'Řemeslo, výpomoc nebo celá parta', contact: 'Oslovit' }
 };
 
 export const trades = [
 	'Stavba', 'Elektro', 'Voda a topení', 'Dřevo', 'Kov', 'Zahrada',
 	'Sklad', 'Výroba', 'Stěhování', 'Úklid', 'Gastro', 'Akce'
 ];
+
+/** Barevné ladění obrázku podle oboru. */
+export const looks: Record<string, 'blue' | 'sky' | 'ink' | 'mid'> = {
+	Stavba: 'blue', Elektro: 'sky', 'Voda a topení': 'sky', Dřevo: 'mid', Kov: 'ink', Zahrada: 'sky',
+	Sklad: 'ink', Výroba: 'ink', Stěhování: 'ink', Úklid: 'blue', Gastro: 'mid', Akce: 'mid'
+};
 
 export const places = [
 	'Praha', 'Brno', 'Ostrava', 'Plzeň', 'Olomouc', 'Liberec',
@@ -65,18 +71,18 @@ export const samples: Listing[] = [
 		points: ['Od 18 let', 'Sraz v 8:00 u nákladového nádraží', 'Oběd zajištěný']
 	},
 	{
-		id: 'tiny-house-partaci', kind: 'projekt', verified: true,
-		title: 'Tiny house na prodej: hledáme tesaře a instalatéra', who: 'Projekt Osmnáct metrů', trade: 'Stavba', place: 'Liberec',
-		form: 'Parťák do projektu', pay: 'Podíl ze zisku', start: 'Od března',
-		text: 'Stavíme první malý dům na kolech a chceme ho prodat, abychom mohli postavit další. Podvozek a výkresy jsou hotové, hala je zaplacená do konce roku.',
-		points: ['Podíl ze zisku podle odpracovaných hodin', 'Písemná dohoda před začátkem', 'Hala v Liberci, práce hlavně o víkendech']
-	},
-	{
 		id: 'zahradnice-olomouc', kind: 'clovek',
 		title: 'Zahradnice na sezónní údržbu i zakládání zahrad', who: 'Jana P.', trade: 'Zahrada', place: 'Olomouc',
 		form: 'Zakázka na IČO', pay: 'Dohodou', start: 'Od března',
 		text: 'Zakládám záhony a trávníky, stříhám živé ploty a ovocné stromy. Ráda vezmu pravidelnou péči o zahradu jednou za dva týdny.',
 		points: ['Vlastní technika', 'Olomouc a okolí', 'Poradím s výběrem rostlin']
+	},
+	{
+		id: 'tiny-house-partaci', kind: 'projekt', verified: true,
+		title: 'Tiny house na prodej: hledáme tesaře a instalatéra', who: 'Projekt Osmnáct metrů', trade: 'Stavba', place: 'Liberec',
+		form: 'Parťák do projektu', pay: 'Podíl ze zisku', start: 'Od března',
+		text: 'Stavíme první malý dům na kolech a chceme ho prodat, abychom mohli postavit další. Podvozek a výkresy jsou hotové, hala je zaplacená do konce roku.',
+		points: ['Podíl ze zisku podle odpracovaných hodin', 'Písemná dohoda před začátkem', 'Hala v Liberci, práce hlavně o víkendech']
 	},
 	{
 		id: 'svarec-vyroba-zlin', kind: 'firma', verified: true,

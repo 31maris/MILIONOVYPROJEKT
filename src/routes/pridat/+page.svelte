@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Card from '#lib/components/Card.svelte';
-	import Joint from '#lib/components/Joint.svelte';
+	import Tool from '#lib/components/Tool.svelte';
 	import { forms, kinds, places, trades, type Kind, type Listing } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
 
@@ -49,9 +49,9 @@
 		<h1>Co přidáváš?</h1>
 		<div class="kinds" role="group" aria-label="Druh nabídky">
 			{#each Object.entries(kinds) as [k, v] (k)}
-				<button class="joins" type="button" aria-pressed={d.kind === k} onclick={() => pickKind(k as Kind)}>
-					<Joint kind={k as Kind} joined={d.kind === k} size={68} />
-					<span>{v.long}</span>
+				<button type="button" aria-pressed={d.kind === k} onclick={() => pickKind(k as Kind)}>
+					<strong>{v.long}</strong>
+					<span>{v.hint}</span>
 				</button>
 			{/each}
 		</div>
@@ -61,11 +61,18 @@
 		<form onsubmit={submit}>
 			<label class="field full"><span>Nadpis</span><input required maxlength="70" placeholder={ph.title} bind:value={d.title} /></label>
 			<label class="field full"><span>{d.kind === 'clovek' ? 'Jméno' : d.kind === 'firma' ? 'Firma' : 'Projekt'}</span><input required maxlength="50" placeholder={ph.who} bind:value={d.who} /></label>
-			<label class="field"><span>Obor</span><select bind:value={d.trade}>{#each trades as t (t)}<option>{t}</option>{/each}</select></label>
+			<fieldset class="full">
+				<legend>Obor</legend>
+				<div class="tools">
+					{#each trades as t (t)}
+						<label class="lifts"><input type="radio" name="trade" value={t} bind:group={d.trade} /><Tool trade={t} size={40} shadow={false} /><span>{t}</span></label>
+					{/each}
+				</div>
+			</fieldset>
 			<label class="field"><span>Místo</span><select bind:value={d.place}>{#each places as t (t)}<option>{t}</option>{/each}</select></label>
 			<label class="field"><span>Typ práce</span><select bind:value={d.form}>{#each forms as t (t)}<option>{t}</option>{/each}</select></label>
 			<label class="field"><span>Odměna (nepovinné)</span><input maxlength="30" placeholder={ph.pay} bind:value={d.pay} /></label>
-			<label class="field full"><span>Začátek (nepovinné)</span><input maxlength="40" placeholder="Ihned, od března, o víkendech" bind:value={d.start} /></label>
+			<label class="field"><span>Začátek (nepovinné)</span><input maxlength="40" placeholder="Ihned, od března, o víkendech" bind:value={d.start} /></label>
 			<label class="field full"><span>Popis</span><textarea required maxlength="1200" placeholder={ph.text} bind:value={d.text}></textarea></label>
 			<div class="full end">
 				<button class="btn">Zveřejnit zdarma</button>
@@ -80,23 +87,33 @@
 </div>
 
 <style>
-	.sheet { view-transition-name: add; background: var(--blue); color: #fff; border-radius: var(--r-l); padding: clamp(22px, 3vw, 48px); }
-	h1 { font-size: clamp(2.6rem, 6vw, 5.6rem); letter-spacing: -0.04em; }
-	.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 48px; }
-	.kinds button { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; padding: 24px; border-radius: var(--r-m); background: rgb(0 0 0 / 0.14); text-align: left; font-size: 1.2rem; font-weight: 650; --joint-a: #fff; --joint-b: #7fa6ff; transition: background-color 0.3s, color 0.3s, border-radius 0.5s var(--ease); }
-	.kinds button:hover { background: rgb(0 0 0 / 0.24); }
-	.kinds button[aria-pressed='true'] { background: #fff; color: var(--blue); border-radius: 44px; --joint-a: var(--blue); --joint-b: #8fb2ff; }
-	.cols { display: grid; grid-template-columns: 1.7fr 1fr; gap: 56px clamp(32px, 6vw, 104px); padding: clamp(44px, 5vw, 80px) clamp(0px, 3vw, 48px); }
-	form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; align-content: start; }
+	.sheet { view-transition-name: add; background: var(--blue); color: #fff; border-radius: var(--r-l); padding: clamp(20px, 2.6vw, 32px); }
+	h1 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); }
+	.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+	.kinds button { display: grid; gap: 2px; padding: 16px 20px; border-radius: var(--r-m); background: rgb(0 20 100 / 0.26); text-align: left; transition: background-color 0.3s, color 0.3s, border-radius 0.45s var(--ease); }
+	.kinds strong { font-size: 1.08rem; font-weight: 650; }
+	.kinds button:hover { background: rgb(0 20 100 / 0.42); }
+	.kinds button[aria-pressed='true'] { background: #fff; color: var(--blue); border-radius: 32px; }
+	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px clamp(32px, 6vw, 88px); padding: 36px 0 40px; }
+	form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; align-content: start; }
 	.full { grid-column: 1 / -1; }
-	.end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; color: var(--muted); }
-	aside { position: sticky; top: 24px; align-self: start; display: grid; gap: 14px; }
+	fieldset { border: 0; padding: 0; min-width: 0; }
+	legend { padding: 0 0 8px; font-weight: 600; font-size: 0.95rem; }
+	.tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--sky); font-size: 0.82rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+	.tools label:hover { background: var(--sky-2); }
+	.tools label:has(:checked) { background: var(--blue); color: #fff; --t1: #fff; --t2: #a9c5ff; --t3: #071642; }
+	.tools label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+	.tools input { position: absolute; opacity: 0; pointer-events: none; }
+	.end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--muted); }
+	aside { position: sticky; top: 20px; align-self: start; display: grid; gap: 12px; }
 	aside p { font-weight: 600; }
 	@media (max-width: 860px) {
-		.kinds { margin-top: 32px; grid-template-columns: minmax(0, 1fr); }
-		.kinds button { flex-direction: row; align-items: center; gap: 20px; padding: 16px 20px; }
-		.cols { grid-template-columns: minmax(0, 1fr); }
+		.kinds, .cols { grid-template-columns: minmax(0, 1fr); }
 		aside { position: static; }
 	}
-	@media (max-width: 480px) { form { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 560px) {
+		form { grid-template-columns: minmax(0, 1fr); }
+		.tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	}
 </style>
