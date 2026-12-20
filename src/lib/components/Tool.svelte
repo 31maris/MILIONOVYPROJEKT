@@ -51,13 +51,13 @@
 
 <style>
 	.tool { display: block; overflow: visible; flex: none; }
-	.a { fill: var(--t1, var(--blue)); }
+	.a { fill: var(--t1, var(--accent)); }
 	.b { fill: var(--t2, var(--ink)); }
-	.c { fill: var(--t3, #8fb2ff); }
+	.c { fill: var(--t3, var(--soft)); }
 	.la, .lb, .lc { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-	.la { stroke: var(--t1, var(--blue)); }
+	.la { stroke: var(--t1, var(--accent)); }
 	.lb { stroke: var(--t2, var(--ink)); }
-	.lc { stroke: var(--t3, #8fb2ff); }
+	.lc { stroke: var(--t3, var(--soft)); }
 	.sh { --t1: var(--ts); --t2: var(--ts); --t3: var(--ts); }
 	.it { transform-origin: 48px 10px; transition: transform 0.45s var(--spring), opacity 0.25s; }
 	:global(.lifts:hover) .it { transform: translate(-3px, -5px) rotate(-5deg); }

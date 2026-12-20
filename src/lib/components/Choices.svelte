@@ -14,7 +14,7 @@
 
 <style>
 	ul { display: flex; flex-wrap: wrap; gap: 6px; }
-	button { min-height: 44px; padding: 0 16px; border-radius: 99px; background: rgb(0 71 255 / 0.08); color: var(--ink); font-weight: 500; transition: background-color 0.2s, border-radius 0.35s var(--ease); }
-	button:hover { background: rgb(0 71 255 / 0.18); border-radius: 12px; }
-	button[aria-pressed='true'] { background: var(--blue); color: #fff; border-radius: 12px; }
+	button { min-height: 44px; padding: 0 16px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--ink); font-weight: 500; transition: background-color 0.2s, border-radius 0.35s var(--ease); }
+	button:hover { background: color-mix(in srgb, var(--accent) 19%, transparent); border-radius: 12px; }
+	button[aria-pressed='true'] { background: var(--accent); color: #fff; border-radius: 12px; }
 </style>

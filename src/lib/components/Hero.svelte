@@ -65,26 +65,26 @@
 <style>
 	.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-top: 20px; }
 	h1 { font-size: clamp(2.2rem, 4.1vw, 3.4rem); line-height: 1.06; letter-spacing: -0.032em; font-stretch: 108%; }
-	h1 span { display: block; color: var(--blue); }
+	h1 span { display: block; color: var(--accent); }
 	.lead > p { margin-top: 18px; max-width: 44ch; font-size: 1.1rem; color: var(--muted); }
 	form { position: relative; z-index: 3; display: grid; gap: 12px; margin-top: 32px; padding: 16px; max-width: 480px; border-radius: var(--r-l); border: 1.5px solid var(--line); background: #fff; }
 
-	.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: var(--sky); }
+	.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: var(--tint); }
 	.seg::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 99px; background: #fff; transition: transform 0.45s var(--spring); }
 	.seg[data-on='clovek']::before { transform: translateX(100%); }
 	.seg button { position: relative; min-height: 42px; font-weight: 600; color: var(--muted); border-radius: 99px; transition: color 0.2s; }
-	.seg button[aria-pressed='true'] { color: var(--blue); }
+	.seg button[aria-pressed='true'] { color: var(--accent); }
 	.fields { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
 	.fields :global(.pill) { width: 100%; }
 	.go { width: 100%; }
 
 	.wall {
 		display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: clamp(10px, 1.6vw, 20px); border-radius: var(--r-l); color: #fff;
-		background: radial-gradient(circle, #0039d2 2px, transparent 2.5px) 0 0 / 26px 26px var(--blue);
-		--ts: #0034c0; --t1: #fff; --t2: #a9c5ff; --t3: #071642;
+		background: radial-gradient(circle, var(--wall-dot) 2px, transparent 2.5px) 0 0 / 26px 26px var(--accent);
+		--ts: var(--wall-shadow); --t1: #fff; --t2: var(--soft-2); --t3: var(--ink);
 	}
 	.wall button { display: grid; justify-items: center; align-content: start; gap: 12px; padding: 20px 4px 14px; border-radius: var(--r-m); font-size: 0.92rem; font-weight: 600; line-height: 1.2; text-align: center; transition: background-color 0.25s; }
-	.wall button:hover, .wall button[aria-pressed='true'] { background: rgb(0 30 130 / 0.32); }
+	.wall button:hover, .wall button[aria-pressed='true'] { background: var(--well); }
 
 	@media (max-width: 900px) {
 		.hero { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }

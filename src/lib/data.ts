@@ -14,7 +14,14 @@ export interface Listing {
 	points: string[];
 	verified?: boolean;
 	boosted?: boolean;
+	/** Parta projektu. Obrázek scény se skládá z dílů, jeden za každou roli. */
+	scene?: 'dum' | 'dilna' | 'podium';
+	crew?: { role: string; trade: string; have: boolean; does: string }[];
+	/** Běžný týden Po až Ne: 0 nemá čas, 1 část dne, 2 celý den. */
+	days?: (0 | 1 | 2)[];
 }
+
+export const week = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 
 export const kinds: Record<Kind, { filter: string; one: string; verb: string; long: string; hint: string; contact: string }> = {
 	firma: { filter: 'Firmy', one: 'Firma', verb: 'Firma hledá', long: 'Hledám lidi do firmy', hint: 'Zaměstnání, brigáda nebo zakázka', contact: 'Mám zájem' },
@@ -54,14 +61,22 @@ export const samples: Listing[] = [
 		title: 'Stavíme komunitní dílnu, chybí truhlář', who: 'Dílna Vítkovice', trade: 'Dřevo', place: 'Ostrava',
 		form: 'Parťák do projektu', pay: 'Podíl z kurzů', start: 'Únor až květen',
 		text: 'Ze staré garáže děláme dílnu, kde si lidé půjčí stroje a naučí se řemeslo. Máme prostor i svářeče. Potřebujeme truhláře, který navrhne ponky, sklad dřeva a později povede kurzy.',
-		points: ['Dva večery týdně a soboty', 'Materiál platí projekt', 'Podíl z každého kurzu, který povedeš']
+		points: ['Dva večery týdně a soboty', 'Materiál platí projekt', 'Podíl z každého kurzu, který povedeš'],
+		scene: 'dilna',
+		crew: [
+			{ role: 'Zedník', trade: 'Stavba', have: true, does: 'zeď a podlaha' },
+			{ role: 'Elektrikář', trade: 'Elektro', have: true, does: 'světla' },
+			{ role: 'Svářeč', trade: 'Kov', have: true, does: 'regály' },
+			{ role: 'Truhlář', trade: 'Dřevo', have: false, does: 'ponky a kurzy' }
+		]
 	},
 	{
 		id: 'elektrikar-volny-praha', kind: 'clovek', verified: true,
 		title: 'Elektrikář, volný na menší zakázky', who: 'Radim K.', trade: 'Elektro', place: 'Praha',
 		form: 'Zakázka na IČO', pay: 'od 550 Kč/h', start: 'Večery a víkendy',
 		text: 'Dělám rozvody v bytech, výměny rozvaděčů a zapojení kuchyní. Přijedu se podívat, řeknu cenu předem a po práci uklidím. Revizi umím zajistit.',
-		points: ['Osvědčení pro práci na elektroinstalaci', 'Vlastní nářadí a auto', 'Praha a okolí do 30 km']
+		points: ['Osvědčení pro práci na elektroinstalaci', 'Vlastní nářadí a auto', 'Praha a okolí do 30 km'],
+		days: [1, 1, 1, 1, 1, 2, 2]
 	},
 	{
 		id: 'vikendova-parta-stehovani', kind: 'firma',
@@ -75,14 +90,22 @@ export const samples: Listing[] = [
 		title: 'Zahradnice na sezónní údržbu i zakládání zahrad', who: 'Jana P.', trade: 'Zahrada', place: 'Olomouc',
 		form: 'Zakázka na IČO', pay: 'Dohodou', start: 'Od března',
 		text: 'Zakládám záhony a trávníky, stříhám živé ploty a ovocné stromy. Ráda vezmu pravidelnou péči o zahradu jednou za dva týdny.',
-		points: ['Vlastní technika', 'Olomouc a okolí', 'Poradím s výběrem rostlin']
+		points: ['Vlastní technika', 'Olomouc a okolí', 'Poradím s výběrem rostlin'],
+		days: [2, 2, 0, 2, 2, 0, 0]
 	},
 	{
 		id: 'tiny-house-partaci', kind: 'projekt', verified: true,
-		title: 'Tiny house na prodej: hledáme tesaře a instalatéra', who: 'Projekt Osmnáct metrů', trade: 'Stavba', place: 'Liberec',
+		title: 'Tiny house na prodej: hledáme tesaře a instalatéra', who: 'Osmnáct metrů', trade: 'Stavba', place: 'Liberec',
 		form: 'Parťák do projektu', pay: 'Podíl ze zisku', start: 'Od března',
 		text: 'Stavíme první malý dům na kolech a chceme ho prodat, abychom mohli postavit další. Podvozek a výkresy jsou hotové, hala je zaplacená do konce roku.',
-		points: ['Podíl ze zisku podle odpracovaných hodin', 'Písemná dohoda před začátkem', 'Hala v Liberci, práce hlavně o víkendech']
+		points: ['Podíl ze zisku podle odpracovaných hodin', 'Písemná dohoda před začátkem', 'Hala v Liberci, práce hlavně o víkendech'],
+		scene: 'dum',
+		crew: [
+			{ role: 'Svářeč', trade: 'Kov', have: true, does: 'podvozek' },
+			{ role: 'Tesař', trade: 'Dřevo', have: false, does: 'stěny a střecha' },
+			{ role: 'Elektrikář', trade: 'Elektro', have: true, does: 'rozvody a světlo' },
+			{ role: 'Instalatér', trade: 'Voda a topení', have: false, does: 'voda a bojler' }
+		]
 	},
 	{
 		id: 'svarec-vyroba-zlin', kind: 'firma', verified: true,
@@ -96,14 +119,22 @@ export const samples: Listing[] = [
 		title: 'Malý festival hledá partu na stavbu pódia', who: 'Louka Fest', trade: 'Akce', place: 'České Budějovice',
 		form: 'Brigáda', pay: '200 Kč/h a vstup', start: '18.–22. června',
 		text: 'Pátý ročník festivalu na louce. Potřebujeme šest lidí na stavbu pódia, stánků a oplocení a potom na úklid.',
-		points: ['Spaní a jídlo na místě', 'Zkušenost s nářadím výhodou', 'Můžete přijít jako parta']
+		points: ['Spaní a jídlo na místě', 'Zkušenost s nářadím výhodou', 'Můžete přijít jako parta'],
+		scene: 'podium',
+		crew: [
+			{ role: 'Osvětlovač', trade: 'Elektro', have: true, does: 'rampa a světla' },
+			{ role: 'Zvukař', trade: 'Akce', have: true, does: 'bedny' },
+			{ role: 'Stavěči pódia', trade: 'Stavba', have: false, does: 'pódium a schody' },
+			{ role: 'Parta na oplocení', trade: 'Kov', have: false, does: 'plot kolem louky' }
+		]
 	},
 	{
 		id: 'skladnik-vzv-hradec', kind: 'clovek',
 		title: 'Skladník s průkazem na vysokozdvižný vozík', who: 'Tomáš V.', trade: 'Sklad', place: 'Hradec Králové',
 		form: 'Hlavní poměr', pay: 'od 34 000 Kč', start: 'Od února',
 		text: 'Šest let ve skladu s náhradními díly. Umím příjem, vychystávání i inventury. Hledám stálé místo, směny mi nevadí.',
-		points: ['Průkaz na VZV', 'Dojedu do 25 km', 'Ranní i odpolední směny']
+		points: ['Průkaz na VZV', 'Dojedu do 25 km', 'Ranní i odpolední směny'],
+		days: [2, 2, 2, 2, 2, 0, 0]
 	},
 	{
 		id: 'pomocna-sila-kuchyne', kind: 'firma',
@@ -117,7 +148,8 @@ export const samples: Listing[] = [
 		title: 'Instalatér na koupelny a topení', who: 'Petr D.', trade: 'Voda a topení', place: 'Ostrava',
 		form: 'Zakázka na IČO', pay: 'od 600 Kč/h', start: 'Od 12. ledna',
 		text: 'Rozvody vody a odpadů, podlahové topení, výměny kotlů. Spolupracuji s obkladačem, takže zvládneme celou koupelnu.',
-		points: ['Patnáct let praxe', 'Rozpočet předem', 'Ostravsko a Opavsko']
+		points: ['Patnáct let praxe', 'Rozpočet předem', 'Ostravsko a Opavsko'],
+		days: [2, 2, 2, 2, 0, 0, 0]
 	},
 	{
 		id: 'uklid-po-stavbe', kind: 'firma',
@@ -125,5 +157,21 @@ export const samples: Listing[] = [
 		form: 'Zakázka na IČO', pay: '18 000 Kč za zakázku', start: 'Poslední týden v lednu',
 		text: 'Nový bytový dům, osm bytů a společné chodby. Hledáme partu, která to zvládne za tři dny včetně oken.',
 		points: ['Tři dny práce', 'Voda a elektřina na místě', 'Platba do sedmi dnů']
+	},
+	{
+		id: 'maliri-dvojice-plzen', kind: 'clovek', verified: true,
+		title: 'Dvojice malířů na byty a chodby', who: 'Lukáš a Dan', trade: 'Stavba', place: 'Plzeň',
+		form: 'Zakázka na IČO', pay: 'od 65 Kč/m²', start: 'Od 5. ledna',
+		text: 'Malujeme ve dvou, takže běžný byt zvládneme za dva dny. Nábytek zakryjeme, díry vytmelíme a po sobě uklidíme.',
+		points: ['Vlastní nářadí i lešení', 'Barvu nakoupíme, nebo použijeme vaši', 'Plzeň a okolí do 40 km'],
+		days: [2, 2, 2, 2, 2, 1, 0]
+	},
+	{
+		id: 'kucharka-akce-praha', kind: 'clovek',
+		title: 'Kuchařka na akce a víkendovou výpomoc', who: 'Eva M.', trade: 'Gastro', place: 'Praha',
+		form: 'Brigáda', pay: 'od 260 Kč/h', start: 'Ihned',
+		text: 'Vařila jsem v jídelně i na svatbách do sto hostů. Přijedu na jednorázovou akci, nebo zaskočím v kuchyni, když někdo vypadne.',
+		points: ['Platný zdravotní průkaz', 'Zvládnu i nákup a jídelníček', 'Praha, mimo ni po domluvě'],
+		days: [0, 0, 0, 1, 2, 2, 2]
 	}
 ];

@@ -16,7 +16,7 @@
 	);
 	const preview = $derived<Listing>({
 		...d, id: 'nahled', points: [],
-		title: d.title || ph.title, who: d.who || ph.who, pay: d.pay || 'Dohodou'
+		title: d.title || ph.title, who: d.who || ph.who, pay: d.pay || 'Dohodou', start: d.start || 'Dohodou'
 	});
 
 	onMount(() => {
@@ -24,6 +24,8 @@
 		const k = q.get('druh');
 		if (k && k in kinds) pickKind(k as Kind);
 		if (trades.includes(q.get('obor') ?? '')) d.trade = q.get('obor')!;
+		d.pay = q.get('odmena')?.slice(0, 30) ?? '';
+		if (d.pay) d.form = forms[2];
 		if (places.includes(q.get('misto') ?? '')) d.place = q.get('misto')!;
 	});
 
@@ -87,23 +89,23 @@
 </div>
 
 <style>
-	.sheet { view-transition-name: add; background: var(--blue); color: #fff; border-radius: var(--r-l); padding: clamp(20px, 2.6vw, 32px); }
+	.sheet { view-transition-name: add; background: var(--accent); color: #fff; border-radius: var(--r-l); padding: clamp(20px, 2.6vw, 32px); }
 	h1 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); }
 	.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
-	.kinds button { display: grid; gap: 2px; padding: 16px 20px; border-radius: var(--r-m); background: rgb(0 20 100 / 0.26); text-align: left; transition: background-color 0.3s, color 0.3s, border-radius 0.45s var(--ease); }
+	.kinds button { display: grid; gap: 2px; padding: 16px 20px; border-radius: var(--r-m); background: var(--well); text-align: left; transition: background-color 0.3s, color 0.3s, border-radius 0.45s var(--ease); }
 	.kinds strong { font-size: 1.08rem; font-weight: 650; }
-	.kinds button:hover { background: rgb(0 20 100 / 0.42); }
-	.kinds button[aria-pressed='true'] { background: #fff; color: var(--blue); border-radius: 32px; }
+	.kinds button:hover { background: var(--well-2); }
+	.kinds button[aria-pressed='true'] { background: #fff; color: var(--accent); border-radius: 32px; }
 	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px clamp(32px, 6vw, 88px); padding: 36px 0 40px; }
 	form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; align-content: start; }
 	.full { grid-column: 1 / -1; }
 	fieldset { border: 0; padding: 0; min-width: 0; }
 	legend { padding: 0 0 8px; font-weight: 600; font-size: 0.95rem; }
 	.tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--sky); font-size: 0.82rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
-	.tools label:hover { background: var(--sky-2); }
-	.tools label:has(:checked) { background: var(--blue); color: #fff; --t1: #fff; --t2: #a9c5ff; --t3: #071642; }
-	.tools label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--tint); font-size: 0.82rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+	.tools label:hover { background: var(--tint-2); }
+	.tools label:has(:checked) { background: var(--accent); color: #fff; --t1: #fff; --t2: var(--soft-2); --t3: var(--ink); }
+	.tools label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 	.tools input { position: absolute; opacity: 0; pointer-events: none; }
 	.end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--muted); }
 	aside { position: sticky; top: 20px; align-self: start; display: grid; gap: 12px; }

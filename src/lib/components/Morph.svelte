@@ -59,10 +59,10 @@
 </div>
 
 <style>
-	.morph { position: relative; display: inline-block; --bg: var(--sky); --fg: var(--ink); }
-	.morph.white { --bg: #fff; --fg: var(--blue); }
-	.morph.blue { --bg: var(--blue); --fg: #fff; }
-	.morph.open { z-index: 20; filter: drop-shadow(0 14px 34px rgb(0 40 160 / 0.2)); }
+	.morph { position: relative; display: inline-block; --bg: var(--tint); --fg: var(--ink); }
+	.morph.white { --bg: #fff; --fg: var(--accent); }
+	.morph.blue { --bg: var(--accent); --fg: #fff; }
+	.morph.open { z-index: 20; filter: drop-shadow(0 14px 34px var(--shade)); }
 	.pill {
 		display: flex; align-items: center; justify-content: space-between; gap: 14px;
 		min-height: 48px; padding: 0 18px 0 20px; border-radius: 99px;
@@ -71,7 +71,7 @@
 	.v { display: flex; align-items: center; gap: 10px; }
 	.v i { animation: drop 0.5s var(--spring); }
 	@keyframes drop { from { transform: translateY(-26px) rotate(-14deg); opacity: 0; } }
-	.sky .pill.set { background: var(--blue); color: #fff; --t1: #fff; --t2: #a9c5ff; --t3: #071642; }
+	.sky .pill.set { background: var(--accent); color: #fff; --t1: #fff; --t2: var(--soft-2); --t3: var(--ink); }
 	.pill svg { transition: transform 0.4s var(--ease); }
 	.pill:hover svg { transform: rotate(90deg); }
 	.panel {
@@ -83,7 +83,7 @@
 	.open .panel { visibility: visible; clip-path: inset(0 0 0 0 round 28px); transition: clip-path 0.5s var(--ease), visibility 0s; }
 	.top { display: flex; align-items: center; justify-content: space-between; height: 48px; padding-right: 8px; font-weight: 600; }
 	.x { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
-	.x:hover { background: rgb(0 71 255 / 0.12); }
+	.x:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 	.in { padding: 6px 14px 16px; opacity: 0; transform: translateY(10px); transition: opacity 0.2s, transform 0.5s var(--ease); }
 	.open .in { opacity: 1; transform: none; transition-delay: 0.08s; }
 </style>

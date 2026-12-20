@@ -17,20 +17,52 @@
 
 :root {
 	color-scheme: light;
-	--blue: #0047ff;
-	--blue-deep: #0036c7;
-	--sky: #e6eeff;
-	--sky-2: #cbdcff;
+	--accent: #0047ff;
+	--accent-deep: #0036c7;
+	--tint: #e6eeff;
+	--tint-2: #cbdcff;
 	--ink: #071642;
 	--muted: #4b5b88;
+	--line: #d8e3fb;
+	--soft: #8fb2ff;
+	--soft-2: #a9c5ff;
+	--well: rgb(0 20 100 / 0.26);
+	--well-2: rgb(0 20 100 / 0.42);
+	--shade: rgb(0 40 160 / 0.2);
+	/* Stěna s nářadím */
+	--wall-dot: #0039d2;
+	--wall-shadow: #0034c0;
+	/* Obrázky oborů: pozadí, tečky, stín, tři tóny nářadí */
+	--sky-bg: #dfe9ff; --sky-dot: #c9daff; --sky-sh: #bfd3ff;
+	--ink-bg: #0a1c52; --ink-dot: #152c70; --ink-sh: #050f30; --ink-1: #4f83ff; --ink-3: #c3d6ff;
+	--mid-bg: #94b6ff; --mid-dot: #80a7ff; --mid-sh: #6f98f5;
 	--white: #fff;
 	--r-l: 24px;
 	--r-m: 18px;
 	--r-s: 14px;
 	--gut: clamp(16px, 3.4vw, 40px);
-	--line: #d8e3fb;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--spring: linear(0, 0.32 11%, 0.74 23%, 0.97 34%, 1.045 44%, 1.04 54%, 1.008 70%, 0.998 82%, 1);
+}
+
+:root[data-theme='mono'] {
+	--accent: #1d1d1f;
+	--accent-deep: #000;
+	--tint: #f0f0f1;
+	--tint-2: #dcdcde;
+	--ink: #0b0b0c;
+	--muted: #5b5b60;
+	--line: #dededf;
+	--soft: #a3a3a8;
+	--soft-2: #a9a9ae;
+	--well: rgb(255 255 255 / 0.1);
+	--well-2: rgb(255 255 255 / 0.18);
+	--shade: rgb(0 0 0 / 0.18);
+	--wall-dot: #303033;
+	--wall-shadow: #050505;
+	--sky-bg: #ebebec; --sky-dot: #dadadc; --sky-sh: #cfcfd2;
+	--ink-bg: #050505; --ink-dot: #1e1e20; --ink-sh: #29292b; --ink-1: #d0d0d3; --ink-3: #77777c;
+	--mid-bg: #b4b4b8; --mid-dot: #a5a5a9; --mid-sh: #97979b;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -52,34 +84,38 @@ a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
 ul { list-style: none; padding: 0; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .on-blue :focus-visible, .on-blue:focus-visible { outline-color: #fff; }
-::selection { background: var(--blue); color: #fff; }
+::selection { background: var(--accent); color: #fff; }
 
 .wrap { padding-inline: var(--gut); max-width: 1280px; margin-inline: auto; }
 
 .btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 10px;
 	min-height: 48px; padding: 0 22px; border-radius: 99px;
-	background: var(--blue); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap;
+	background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap;
 	transition: background-color 0.2s, border-radius 0.45s var(--ease), transform 0.2s;
 }
-.btn:hover { background: var(--blue-deep); border-radius: 16px; }
+.btn:hover { background: var(--accent-deep); border-radius: 16px; }
 .btn:active { transform: scale(0.97); }
-.btn.light { background: #fff; color: var(--blue); }
-.btn.light:hover { background: var(--sky); }
-.btn.soft { background: var(--sky); color: var(--blue); }
-.btn.soft:hover { background: var(--sky-2); }
+.btn.light { background: #fff; color: var(--accent); }
+.btn.light:hover { background: var(--tint); }
+.btn.soft { background: var(--tint); color: var(--accent); }
+.btn.soft:hover { background: var(--tint-2); }
 
 .field { display: grid; gap: 8px; }
 .field > span { font-weight: 600; font-size: 0.95rem; }
 .field input, .field select, .field textarea {
 	width: 100%; min-height: 50px; padding: 11px 16px; border-radius: var(--r-s);
-	border: 2px solid transparent; background: var(--sky); transition: border-color 0.2s, background-color 0.2s;
+	border: 2px solid transparent; background: var(--tint); transition: border-color 0.2s, background-color 0.2s;
 }
 .field textarea { min-height: 120px; resize: vertical; }
-.field :is(input, select, textarea):focus { outline: 0; border-color: var(--blue); background: #fff; }
+.field :is(input, select, textarea):focus { outline: 0; border-color: var(--accent); background: #fff; }
 .field ::placeholder { color: var(--muted); opacity: 1; }
+
+/* Pás s podkladem přes celou šířku */
+.band { background: var(--tint); padding-block: clamp(56px, 6vw, 88px); margin-top: clamp(72px, 8vw, 112px); }
+.sub { margin-top: 10px; color: var(--muted); max-width: 56ch; }
 
 /* Přechody mezi stránkami: karta se přelije do detailu, tlačítko do formuláře. */
 ::view-transition-group(*) { animation-duration: 0.52s; animation-timing-function: var(--ease); }
@@ -87,6 +123,12 @@ ul { list-style: none; padding: 0; }
 ::view-transition-old(piece), ::view-transition-new(piece),
 ::view-transition-old(add), ::view-transition-new(add) { height: 100%; width: 100%; object-fit: cover; object-position: top left; overflow: clip; }
 ::view-transition-group(piece), ::view-transition-group(add) { overflow: clip; border-radius: var(--r-l); z-index: 2; }
+
+/* Přepnutí barev: nový vzhled se rozlije v kruhu od přepínače. */
+:root.theming * { view-transition-name: none !important; }
+:root.theming::view-transition-old(root) { animation: none; }
+:root.theming::view-transition-new(root) { animation: spill 0.7s var(--ease); }
+@keyframes spill { from { clip-path: circle(0 at var(--sx) var(--sy)); } to { clip-path: circle(150vmax at var(--sx) var(--sy)); } }
 
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }

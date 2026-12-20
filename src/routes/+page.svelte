@@ -1,7 +1,11 @@
 <script lang="ts">
+	import Calc from '#lib/components/Calc.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import Listings from '#lib/components/Listings.svelte';
+	import Places from '#lib/components/Places.svelte';
+	import Projects from '#lib/components/Projects.svelte';
 	import Tool from '#lib/components/Tool.svelte';
+	import Week from '#lib/components/Week.svelte';
 
 	let step = $state(0);
 	const steps: { title: string; text: string }[] = [
@@ -24,6 +28,10 @@
 
 <Hero />
 <Listings />
+<Projects />
+<Places />
+<Week />
+<Calc />
 
 <section class="wrap how" id="jak" aria-labelledby="jh">
 	<h2 id="jh">Tři kroky a jste spojení</h2>
@@ -67,8 +75,8 @@
 <style>
 	section { padding-top: clamp(72px, 8vw, 120px); }
 	ol { list-style: none; padding: 0; display: flex; gap: 12px; margin-top: 28px; }
-	li { flex: 1 1 0; min-width: 0; height: 290px; display: flex; flex-direction: column; border-radius: var(--r-l); background: var(--sky); overflow: hidden; transition: flex-grow 0.65s var(--ease), background-color 0.4s, color 0.3s; }
-	li.on { flex-grow: 1.7; background: var(--blue); color: #fff; }
+	li { flex: 1 1 0; min-width: 0; height: 290px; display: flex; flex-direction: column; border-radius: var(--r-l); background: var(--tint); overflow: hidden; transition: flex-grow 0.65s var(--ease), background-color 0.4s, color 0.3s; }
+	li.on { flex-grow: 1.7; background: var(--accent); color: #fff; }
 	li button { padding: 22px 24px 0; text-align: left; }
 	li:not(.on) button { flex: 1; display: flex; align-items: flex-start; }
 	li button:focus-visible { outline-offset: -6px; border-radius: var(--r-l); }
@@ -80,27 +88,27 @@
 	li.on .text p { padding-top: 8px; }
 	.demo { margin-top: auto; padding: 0 24px 24px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 	.chip, .say { padding: 8px 15px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
-	.tile { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; background: #fff; --t1: var(--blue); --t2: var(--ink); --t3: #8fb2ff; }
-	.pick { box-shadow: inset 0 0 0 3px var(--blue); }
-	li.on .pick { box-shadow: 0 0 0 4px #071642; }
+	.tile { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; background: #fff; --t1: var(--accent); --t2: var(--ink); --t3: var(--soft); }
+	.pick { box-shadow: inset 0 0 0 3px var(--accent); }
+	li.on .pick { box-shadow: 0 0 0 4px var(--ink); }
 	li:nth-child(3) .demo { flex-direction: column; align-items: flex-start; }
 	.say { border-radius: 18px 18px 18px 5px; }
 	.me { align-self: flex-end; background: var(--ink); color: #fff; border-radius: 18px 18px 5px 18px; }
 
 	.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
 	.plans > div { display: grid; gap: 6px; align-content: start; padding: 24px; border-radius: var(--r-l); border: 1.5px solid var(--line); }
-	.plans > div:first-child { border-color: var(--blue); }
+	.plans > div:first-child { border-color: var(--accent); }
 	.plans h3 { font-size: 1.05rem; }
 	.plans strong { font-size: 1.6rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
-	.plans div:first-child strong { color: var(--blue); }
+	.plans div:first-child strong { color: var(--accent); }
 	.plans p { color: var(--muted); max-width: 36ch; }
 
 	.faq { display: grid; grid-template-columns: 1fr 1.9fr; gap: 24px 48px; padding-bottom: clamp(48px, 6vw, 88px); }
-	details { interpolate-size: allow-keywords; border-radius: var(--r-m); transition: background-color 0.35s; }
-	details[open] { background: var(--sky); }
+	details { interpolate-size: allow-keywords; border-radius: var(--r-m); border: 1.5px solid var(--line); margin-bottom: 8px; transition: background-color 0.35s; }
+	details[open] { background: var(--tint); }
 	summary { list-style: none; cursor: pointer; padding: 16px 20px; font-size: 1.08rem; font-weight: 650; border-radius: var(--r-m); }
 	summary::-webkit-details-marker { display: none; }
-	summary:hover { color: var(--blue); }
+	summary:hover { color: var(--accent); }
 	details p { padding: 0 20px 20px; max-width: 62ch; }
 	details::details-content { height: 0; overflow: clip; transition: height 0.45s var(--ease), content-visibility 0.45s allow-discrete; }
 	details[open]::details-content { height: auto; }

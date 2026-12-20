@@ -2,8 +2,11 @@
 	import { goto } from '$app/navigation';
 	import Card from '#lib/components/Card.svelte';
 	import Cover from '#lib/components/Cover.svelte';
+	import Crew from '#lib/components/Crew.svelte';
+	import CzMap from '#lib/components/CzMap.svelte';
 	import Morph from '#lib/components/Morph.svelte';
-	import { kinds } from '#lib/data.ts';
+	import Scene from '#lib/components/Scene.svelte';
+	import { kinds, week } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -20,6 +23,14 @@
 					.slice(0, 3)
 					.map(({ l }) => l)
 			: []
+	);
+	let hot = $state(-1);
+	const next = $derived(
+		{
+			firma: ['Napiš, co umíš a kdy můžeš začít.', 'Domluvte si zkušební den nebo prohlídku místa.', 'Podmínky si potvrďte písemně, než nastoupíš.'],
+			projekt: ['Napiš, kterou roli chceš převzít.', 'Sejděte se na místě a projděte, co už je hotové.', 'Podíl a hodiny si sepište hned na začátku.'],
+			clovek: ['Popiš práci, místo a termín. Fotka pomůže.', 'Domluvte si cenu a kdo koupí materiál.', 'Po dokončení práci společně projděte a pak plaťte.']
+		}[item?.kind ?? 'firma']
 	);
 	let sentTo = $state('');
 	const sent = $derived(sentTo === params.id);
@@ -49,7 +60,17 @@
 				<p class="who">{kinds[item.kind].verb}: {item.who}</p>
 				<h1>{item.title}</h1>
 				<p class="lead">{item.text}</p>
-				{#if item.points.length}<ul>{#each item.points as p (p)}<li>{p}</li>{/each}</ul>{/if}
+				{#if item.points.length}<ul class="points">{#each item.points as p (p)}<li>{p}</li>{/each}</ul>{/if}
+				{#if item.crew}
+					<h2>Kdo už je v partě</h2>
+					<div class="crew"><div class="scene"><Scene {item} {hot} /></div><Crew {item} bind:hot /></div>
+				{/if}
+				{#if item.days}
+					<h2>Běžný týden</h2>
+					<ul class="week">{#each item.days as v, i (i)}<li class={'v' + v}><b>{week[i]}</b><span>{['nemá čas', 'část dne', 'celý den'][v]}</span></li>{/each}</ul>
+				{/if}
+				<h2>Jak to může proběhnout</h2>
+				<ol>{#each next as n (n)}<li>{n}</li>{/each}</ol>
 			</div>
 			<aside>
 				<p class="pay">{item.pay}</p>
@@ -78,6 +99,7 @@
 						</Morph>
 					{/if}
 				</div>
+				{#if item.place !== 'Celá ČR'}<div class="map"><CzMap value={item.place} /><p>{item.place}</p></div>{/if}
 			</aside>
 		</div>
 
@@ -101,11 +123,24 @@
 	.who { margin-top: 26px; color: var(--muted); }
 	h1 { margin-top: 4px; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.1; overflow-wrap: break-word; }
 	.lead { margin-top: 18px; font-size: 1.1rem; line-height: 1.6; max-width: 64ch; white-space: pre-line; overflow-wrap: break-word; }
-	.text ul { margin-top: 22px; display: grid; gap: 9px; }
-	.text li { position: relative; padding-left: 28px; }
-	.text li::before { content: ''; position: absolute; left: 2px; top: 0.35em; width: 12px; height: 6px; border: solid var(--blue); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+	.text .points { margin-top: 22px; display: grid; gap: 9px; }
+	.points li { position: relative; padding-left: 28px; }
+	.points li::before { content: ''; position: absolute; left: 2px; top: 0.35em; width: 12px; height: 6px; border: solid var(--accent); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+	.text h2 { margin-top: 48px; font-size: 1.4rem; }
+	.crew { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; margin-top: 16px; align-items: center; }
+	.scene { padding: 18px; border: 1.5px solid var(--line); border-radius: var(--r-l); }
+	.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+	.week li { display: grid; gap: 2px; padding: 12px 4px; border-radius: var(--r-s); text-align: center; font-size: 0.84rem; line-height: 1.25; background: var(--tint); }
+	.week b { font-size: 1rem; }
+	.week .v2 { background: var(--accent); color: #fff; }
+	.week .v0 { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--muted); }
+	ol { margin-top: 14px; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 12px; }
+	ol li { counter-increment: n; display: flex; align-items: center; gap: 14px; }
+	ol li::before { content: counter(n); display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; background: var(--tint); color: var(--accent); font-weight: 700; }
+	.map { margin-top: 22px; padding: 18px 6px 0; border-top: 1.5px solid var(--line); }
+	.map p { margin-top: 6px; font-weight: 600; text-align: center; }
 	aside { position: sticky; top: 20px; z-index: 3; padding: 24px 18px 18px; border: 1.5px solid var(--line); border-radius: var(--r-l); background: #fff; }
-	.pay { padding: 0 6px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--blue); }
+	.pay { padding: 0 6px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--accent); }
 	dl { margin: 16px 6px 22px; display: grid; gap: 10px; }
 	dl div { display: flex; justify-content: space-between; gap: 20px; }
 	dt { color: var(--muted); }
@@ -119,6 +154,7 @@
 	.none { padding-block: 12vh; display: grid; gap: 24px; justify-items: start; }
 	@media (max-width: 860px) {
 		.cols, .grid { grid-template-columns: minmax(0, 1fr); }
+		.crew { grid-template-columns: minmax(0, 1fr); }
 		aside { position: relative; top: 0; }
 	}
 </style>
