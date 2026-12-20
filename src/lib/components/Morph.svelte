@@ -71,7 +71,7 @@
 	.v { display: flex; align-items: center; gap: 10px; }
 	.v i { animation: drop 0.5s var(--spring); }
 	@keyframes drop { from { transform: translateY(-26px) rotate(-14deg); opacity: 0; } }
-	.sky .pill.set { background: var(--accent); color: #fff; --t1: #fff; --t2: var(--soft-2); --t3: var(--ink); }
+	.sky .pill.set { background: var(--accent); color: #fff; }
 	.pill svg { transition: transform 0.4s var(--ease); }
 	.pill:hover svg { transform: rotate(90deg); }
 	.panel {

@@ -3,10 +3,10 @@
 	import { onMount } from 'svelte';
 	import Card from '#lib/components/Card.svelte';
 	import Tool from '#lib/components/Tool.svelte';
-	import { forms, kinds, places, trades, type Kind, type Listing } from '#lib/data.ts';
+	import { colors, forms, kinds, onColor, places, trades, type Kind, type Listing } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
 
-	let d = $state({ kind: 'firma' as Kind, title: '', who: '', trade: 'Stavba', place: 'Praha', form: forms[0], pay: '', start: '', text: '' });
+	let d = $state({ kind: 'firma' as Kind, title: '', who: '', trade: 'Stavba', place: 'Praha', form: forms[0], pay: '', start: '', text: '', color: colors[0] });
 	const ph = $derived(
 		{
 			firma: { title: 'Zedník na rekonstrukce', who: 'Název firmy', pay: '250 Kč/h', text: 'Co se bude dělat, s kým a kde' },
@@ -71,6 +71,14 @@
 					{/each}
 				</div>
 			</fieldset>
+			<fieldset class="full">
+				<legend>{d.kind === 'clovek' ? 'Tvoje barva' : d.kind === 'firma' ? 'Barva firmy' : 'Barva projektu'}</legend>
+				<div class="swatches">
+					{#each colors as c, i (c)}
+						<label style="--c:{c};--on:{onColor(c)}"><input type="radio" name="color" value={c} bind:group={d.color} aria-label="Barva {i + 1}" /></label>
+					{/each}
+				</div>
+			</fieldset>
 			<label class="field"><span>Místo</span><select bind:value={d.place}>{#each places as t (t)}<option>{t}</option>{/each}</select></label>
 			<label class="field"><span>Typ práce</span><select bind:value={d.form}>{#each forms as t (t)}<option>{t}</option>{/each}</select></label>
 			<label class="field"><span>Odměna (nepovinné)</span><input maxlength="30" placeholder={ph.pay} bind:value={d.pay} /></label>
@@ -104,9 +112,16 @@
 	.tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--tint); font-size: 0.82rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
 	.tools label:hover { background: var(--tint-2); }
-	.tools label:has(:checked) { background: var(--accent); color: #fff; --t1: #fff; --t2: var(--soft-2); --t3: var(--ink); }
+	.tools label:has(:checked) { background: var(--accent); color: #fff; }
 	.tools label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 	.tools input { position: absolute; opacity: 0; pointer-events: none; }
+	.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+	.swatches label { position: relative; width: 48px; height: 48px; border-radius: 14px; background: var(--c); cursor: pointer; transition: border-radius 0.35s var(--ease), transform 0.3s var(--spring); }
+	.swatches label:hover { transform: scale(1.06); }
+	.swatches label:has(:checked) { border-radius: 50%; }
+	.swatches label:has(:checked)::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--on); }
+	.swatches label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+	.swatches input { position: absolute; opacity: 0; pointer-events: none; }
 	.end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--muted); }
 	aside { position: sticky; top: 20px; align-self: start; display: grid; gap: 12px; }
 	aside p { font-weight: 600; }

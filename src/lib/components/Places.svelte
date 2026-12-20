@@ -4,7 +4,7 @@
 	import { cities } from '../geo';
 	import { count, filters, store } from '../store.svelte';
 	import CzMap from './CzMap.svelte';
-	import Tool from './Tool.svelte';
+	import Logo from './Logo.svelte';
 
 	let city = $state('Brno');
 	const counts = $derived(Object.fromEntries(cities.map((c) => [c.name, store.all.filter((l) => l.place === c.name).length])));
@@ -30,8 +30,8 @@
 </script>
 
 {#snippet row(l: Listing, where: string)}
-	<li>
-		<span class="pic"><Tool trade={l.trade} size={34} shadow={false} /></span>
+	<li class="lifts">
+		<Logo item={l} size={50} />
 		<div><a href="/nabidka/{l.id}">{l.title}</a><p>{kinds[l.kind].one}{where}, {l.pay}</p></div>
 	</li>
 {/snippet}
@@ -70,7 +70,6 @@
 	.top strong { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 	li { position: relative; display: flex; align-items: center; gap: 14px; padding: 9px 6px; border-radius: var(--r-s); transition: background-color 0.2s; }
 	li:hover { background: var(--tint); }
-	.pic { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 16px; background: var(--tint); }
 	a:not(.btn) { font-weight: 650; text-decoration: none; line-height: 1.3; display: block; }
 	a:not(.btn)::after { content: ''; position: absolute; inset: 0; }
 	li p { color: var(--muted); font-size: 0.94rem; }

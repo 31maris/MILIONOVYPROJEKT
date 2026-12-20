@@ -1,5 +1,5 @@
 import { browser } from '$app/env';
-import { samples, type Kind, type Listing } from './data';
+import { colors, samples, type Kind, type Listing } from './data';
 
 function load<T>(key: string, fallback: T): T {
 	if (!browser) return fallback;
@@ -27,7 +27,7 @@ class Store {
 	/** Volá se až po hydrataci, aby se HTML ze serveru shodovalo s prohlížečem. */
 	init() {
 		if (this.ready) return;
-		this.own = load('spojka:own', []);
+		this.own = load<Listing[]>('spojka:own', []).map((l) => ({ ...l, color: l.color ?? colors[0] }));
 		this.saved = load('spojka:saved', []);
 		this.ready = true;
 	}

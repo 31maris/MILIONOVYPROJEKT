@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { store } from '../store.svelte';
 	import Crew from './Crew.svelte';
+	import Logo from './Logo.svelte';
 	import Scene from './Scene.svelte';
 
 	const list = $derived(store.all.filter((l) => l.crew));
@@ -19,8 +20,8 @@
 				{#each list as p, i (p.id)}
 					<div class={['tab', { on: at === i }]}>
 						<button type="button" aria-expanded={at === i} onclick={() => { at = i; hot = -1; }}>
-							<strong>{p.who}</strong>
-							<span>{p.place}, {left(p.crew!.filter((c) => !c.have).length)}</span>
+							<Logo item={p} size={46} />
+							<span><strong>{p.who}</strong>{p.place}, {left(p.crew!.filter((c) => !c.have).length)}</span>
 						</button>
 						<div class="more" inert={at !== i}><div>
 							<Crew item={p} bind:hot />
@@ -42,8 +43,8 @@
 	.tabs { display: grid; gap: 8px; align-content: start; }
 	.tab { border-radius: var(--r-l); background: color-mix(in srgb, #fff 55%, transparent); transition: background-color 0.35s; }
 	.tab:hover, .tab.on { background: #fff; }
-	button { width: 100%; display: grid; gap: 1px; padding: 17px 22px; text-align: left; border-radius: var(--r-l); }
-	strong { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+	button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 18px; text-align: left; border-radius: var(--r-l); }
+	strong { display: block; color: var(--ink); font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
 	button span { color: var(--muted); }
 	.more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.55s var(--ease), opacity 0.3s; }
 	.on .more { grid-template-rows: 1fr; opacity: 1; }

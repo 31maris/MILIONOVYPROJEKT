@@ -12,6 +12,9 @@ export interface Listing {
 	start: string;
 	text: string;
 	points: string[];
+	/** Barva inzerenta. Spojka sama je bílo-modrá, barvy patří firmám a lidem. */
+	color: string;
+	mark?: string;
 	verified?: boolean;
 	boosted?: boolean;
 	/** Parta projektu. Obrázek scény se skládá z dílů, jeden za každou roli. */
@@ -34,11 +37,14 @@ export const trades = [
 	'Sklad', 'Výroba', 'Stěhování', 'Úklid', 'Gastro', 'Akce'
 ];
 
-/** Barevné ladění obrázku podle oboru. */
-export const looks: Record<string, 'blue' | 'sky' | 'ink' | 'mid'> = {
-	Stavba: 'blue', Elektro: 'sky', 'Voda a topení': 'sky', Dřevo: 'mid', Kov: 'ink', Zahrada: 'sky',
-	Sklad: 'ink', Výroba: 'ink', Stěhování: 'ink', Úklid: 'blue', Gastro: 'mid', Akce: 'mid'
-};
+/** Barvy, ze kterých si inzerent vybere. */
+export const colors = ['#e2502f', '#ffc21f', '#12806f', '#f283a8', '#6d4be0', '#19b3b5', '#39424f', '#ffd2b5'];
+
+/** Čitelná barva textu na daném podkladu. */
+export function onColor(hex: string) {
+	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? '#10182c' : '#ffffff';
+}
 
 export const places = [
 	'Praha', 'Brno', 'Ostrava', 'Plzeň', 'Olomouc', 'Liberec',
@@ -50,14 +56,14 @@ export const forms = ['Hlavní poměr', 'Brigáda', 'Zakázka na IČO', 'Parťá
 /** Ukázkový obsah. Až přijde databáze, nahradí se dotazem na server. */
 export const samples: Listing[] = [
 	{
-		id: 'zednik-rekonstrukce-brno', kind: 'firma', boosted: true, verified: true,
+		id: 'zednik-rekonstrukce-brno', kind: 'firma', color: '#e2502f', mark: 'cihly', boosted: true, verified: true,
 		title: 'Zedník na rekonstrukce bytů', who: 'Stavby Hrubeš', trade: 'Stavba', place: 'Brno',
 		form: 'Hlavní poměr', pay: '280–340 Kč/h', start: 'Od ledna',
 		text: 'Děláme rekonstrukce starších bytů v Brně. Hledáme zedníka, který zvládne příčky, omítky a obklady a nepotřebuje nad sebou nikoho stát. Jezdíme ve dvojicích, nářadí i auto jsou firemní.',
 		points: ['Praxe alespoň dva roky', 'Řidičák skupiny B', 'Nářadí a pracovní oblečení dostaneš']
 	},
 	{
-		id: 'komunitni-dilna-ostrava', kind: 'projekt',
+		id: 'komunitni-dilna-ostrava', kind: 'projekt', color: '#12806f', mark: 'ponk',
 		title: 'Stavíme komunitní dílnu, chybí truhlář', who: 'Dílna Vítkovice', trade: 'Dřevo', place: 'Ostrava',
 		form: 'Parťák do projektu', pay: 'Podíl z kurzů', start: 'Únor až květen',
 		text: 'Ze staré garáže děláme dílnu, kde si lidé půjčí stroje a naučí se řemeslo. Máme prostor i svářeče. Potřebujeme truhláře, který navrhne ponky, sklad dřeva a později povede kurzy.',
@@ -71,7 +77,7 @@ export const samples: Listing[] = [
 		]
 	},
 	{
-		id: 'elektrikar-volny-praha', kind: 'clovek', verified: true,
+		id: 'elektrikar-volny-praha', kind: 'clovek', color: '#ffe07d', verified: true,
 		title: 'Elektrikář, volný na menší zakázky', who: 'Radim K.', trade: 'Elektro', place: 'Praha',
 		form: 'Zakázka na IČO', pay: 'od 550 Kč/h', start: 'Večery a víkendy',
 		text: 'Dělám rozvody v bytech, výměny rozvaděčů a zapojení kuchyní. Přijedu se podívat, řeknu cenu předem a po práci uklidím. Revizi umím zajistit.',
@@ -79,14 +85,14 @@ export const samples: Listing[] = [
 		days: [1, 1, 1, 1, 1, 2, 2]
 	},
 	{
-		id: 'vikendova-parta-stehovani', kind: 'firma',
+		id: 'vikendova-parta-stehovani', kind: 'firma', color: '#ffc21f', mark: 'sipka',
 		title: 'Výpomoc na stěhování, dva víkendy', who: 'Přesuny Malík', trade: 'Stěhování', place: 'Plzeň',
 		form: 'Brigáda', pay: '220 Kč/h', start: '10. a 17. ledna',
 		text: 'Stěhujeme menší kancelář do druhého patra s výtahem. Hledáme čtyři lidi na nošení a balení. Výplata v den práce.',
 		points: ['Od 18 let', 'Sraz v 8:00 u nákladového nádraží', 'Oběd zajištěný']
 	},
 	{
-		id: 'zahradnice-olomouc', kind: 'clovek',
+		id: 'zahradnice-olomouc', kind: 'clovek', color: '#c9ebbf',
 		title: 'Zahradnice na sezónní údržbu i zakládání zahrad', who: 'Jana P.', trade: 'Zahrada', place: 'Olomouc',
 		form: 'Zakázka na IČO', pay: 'Dohodou', start: 'Od března',
 		text: 'Zakládám záhony a trávníky, stříhám živé ploty a ovocné stromy. Ráda vezmu pravidelnou péči o zahradu jednou za dva týdny.',
@@ -94,7 +100,7 @@ export const samples: Listing[] = [
 		days: [2, 2, 0, 2, 2, 0, 0]
 	},
 	{
-		id: 'tiny-house-partaci', kind: 'projekt', verified: true,
+		id: 'tiny-house-partaci', kind: 'projekt', color: '#f283a8', mark: 'dum', verified: true,
 		title: 'Tiny house na prodej: hledáme tesaře a instalatéra', who: 'Osmnáct metrů', trade: 'Stavba', place: 'Liberec',
 		form: 'Parťák do projektu', pay: 'Podíl ze zisku', start: 'Od března',
 		text: 'Stavíme první malý dům na kolech a chceme ho prodat, abychom mohli postavit další. Podvozek a výkresy jsou hotové, hala je zaplacená do konce roku.',
@@ -108,14 +114,14 @@ export const samples: Listing[] = [
 		]
 	},
 	{
-		id: 'svarec-vyroba-zlin', kind: 'firma', verified: true,
+		id: 'svarec-vyroba-zlin', kind: 'firma', color: '#39424f', mark: 'jiskra', verified: true,
 		title: 'Svářeč CO₂ do zámečnické výroby', who: 'Kovo Sedlář', trade: 'Kov', place: 'Zlín',
 		form: 'Hlavní poměr', pay: '42 000–50 000 Kč', start: 'Ihned',
 		text: 'Vyrábíme brány, zábradlí a ocelové schody na míru. Jednosměnný provoz, kusová výroba, každý týden něco jiného.',
 		points: ['Platný svářečský průkaz', 'Čtení výkresů', 'Pondělí až pátek, 6:00–14:30']
 	},
 	{
-		id: 'stavba-podia-festival', kind: 'projekt',
+		id: 'stavba-podia-festival', kind: 'projekt', color: '#6d4be0', mark: 'slunce',
 		title: 'Malý festival hledá partu na stavbu pódia', who: 'Louka Fest', trade: 'Akce', place: 'České Budějovice',
 		form: 'Brigáda', pay: '200 Kč/h a vstup', start: '18.–22. června',
 		text: 'Pátý ročník festivalu na louce. Potřebujeme šest lidí na stavbu pódia, stánků a oplocení a potom na úklid.',
@@ -129,7 +135,7 @@ export const samples: Listing[] = [
 		]
 	},
 	{
-		id: 'skladnik-vzv-hradec', kind: 'clovek',
+		id: 'skladnik-vzv-hradec', kind: 'clovek', color: '#d8cdfb',
 		title: 'Skladník s průkazem na vysokozdvižný vozík', who: 'Tomáš V.', trade: 'Sklad', place: 'Hradec Králové',
 		form: 'Hlavní poměr', pay: 'od 34 000 Kč', start: 'Od února',
 		text: 'Šest let ve skladu s náhradními díly. Umím příjem, vychystávání i inventury. Hledám stálé místo, směny mi nevadí.',
@@ -137,14 +143,14 @@ export const samples: Listing[] = [
 		days: [2, 2, 2, 2, 2, 0, 0]
 	},
 	{
-		id: 'pomocna-sila-kuchyne', kind: 'firma',
+		id: 'pomocna-sila-kuchyne', kind: 'firma', color: '#2f9457', mark: 'roh',
 		title: 'Pomocná síla do kuchyně, obědy', who: 'Bistro Na Rohu', trade: 'Gastro', place: 'Brno',
 		form: 'Brigáda', pay: '180 Kč/h', start: 'Ihned',
 		text: 'Vaříme kolem stovky obědů denně. Potřebujeme ruce na přípravu zeleniny, výdej a mytí nádobí od pondělí do pátku.',
 		points: ['Směna 8:00–14:00', 'Stačí dva dny v týdnu', 'Oběd zdarma']
 	},
 	{
-		id: 'instalater-koupelny', kind: 'clovek', verified: true,
+		id: 'instalater-koupelny', kind: 'clovek', color: '#b9defa', verified: true,
 		title: 'Instalatér na koupelny a topení', who: 'Petr D.', trade: 'Voda a topení', place: 'Ostrava',
 		form: 'Zakázka na IČO', pay: 'od 600 Kč/h', start: 'Od 12. ledna',
 		text: 'Rozvody vody a odpadů, podlahové topení, výměny kotlů. Spolupracuji s obkladačem, takže zvládneme celou koupelnu.',
@@ -152,14 +158,14 @@ export const samples: Listing[] = [
 		days: [2, 2, 2, 2, 0, 0, 0]
 	},
 	{
-		id: 'uklid-po-stavbe', kind: 'firma',
+		id: 'uklid-po-stavbe', kind: 'firma', color: '#19b3b5', mark: 'kapka',
 		title: 'Úklid po stavbě, tříčlenná parta', who: 'Čisto Praha 9', trade: 'Úklid', place: 'Praha',
 		form: 'Zakázka na IČO', pay: '18 000 Kč za zakázku', start: 'Poslední týden v lednu',
 		text: 'Nový bytový dům, osm bytů a společné chodby. Hledáme partu, která to zvládne za tři dny včetně oken.',
 		points: ['Tři dny práce', 'Voda a elektřina na místě', 'Platba do sedmi dnů']
 	},
 	{
-		id: 'maliri-dvojice-plzen', kind: 'clovek', verified: true,
+		id: 'maliri-dvojice-plzen', kind: 'clovek', color: '#ffd2b5', verified: true,
 		title: 'Dvojice malířů na byty a chodby', who: 'Lukáš a Dan', trade: 'Stavba', place: 'Plzeň',
 		form: 'Zakázka na IČO', pay: 'od 65 Kč/m²', start: 'Od 5. ledna',
 		text: 'Malujeme ve dvou, takže běžný byt zvládneme za dva dny. Nábytek zakryjeme, díry vytmelíme a po sobě uklidíme.',
@@ -167,7 +173,7 @@ export const samples: Listing[] = [
 		days: [2, 2, 2, 2, 2, 1, 0]
 	},
 	{
-		id: 'kucharka-akce-praha', kind: 'clovek',
+		id: 'kucharka-akce-praha', kind: 'clovek', color: '#ffc8da',
 		title: 'Kuchařka na akce a víkendovou výpomoc', who: 'Eva M.', trade: 'Gastro', place: 'Praha',
 		form: 'Brigáda', pay: 'od 260 Kč/h', start: 'Ihned',
 		text: 'Vařila jsem v jídelně i na svatbách do sto hostů. Přijedu na jednorázovou akci, nebo zaskočím v kuchyni, když někdo vypadne.',

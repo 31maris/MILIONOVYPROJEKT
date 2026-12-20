@@ -4,6 +4,7 @@
 	import Cover from '#lib/components/Cover.svelte';
 	import Crew from '#lib/components/Crew.svelte';
 	import CzMap from '#lib/components/CzMap.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import Scene from '#lib/components/Scene.svelte';
 	import { kinds, week } from '#lib/data.ts';
@@ -56,8 +57,8 @@
 		</div>
 		<div class="cols">
 			<div class="text">
-				<div class="pic"><Cover trade={item.trade} size={150} /></div>
-				<p class="who">{kinds[item.kind].verb}: {item.who}</p>
+				<div class="pic"><Cover trade={item.trade} color={item.color} size={150} /></div>
+				<div class="who"><Logo {item} size={52} /><p>{kinds[item.kind].verb}<b>{item.who}</b></p></div>
 				<h1>{item.title}</h1>
 				<p class="lead">{item.text}</p>
 				{#if item.points.length}<ul class="points">{#each item.points as p (p)}<li>{p}</li>{/each}</ul>{/if}
@@ -120,8 +121,9 @@
 	.row .btn { min-height: 44px; }
 	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
 	.pic { view-transition-name: piece; height: clamp(190px, 25vw, 290px); border-radius: var(--r-l); overflow: hidden; }
-	.who { margin-top: 26px; color: var(--muted); }
-	h1 { margin-top: 4px; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.1; overflow-wrap: break-word; }
+	.who { display: flex; align-items: center; gap: 14px; margin-top: 24px; color: var(--muted); line-height: 1.3; }
+	.who b { display: block; color: var(--ink); font-size: 1.1rem; font-weight: 650; }
+	h1 { margin-top: 16px; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.1; overflow-wrap: break-word; }
 	.lead { margin-top: 18px; font-size: 1.1rem; line-height: 1.6; max-width: 64ch; white-space: pre-line; overflow-wrap: break-word; }
 	.text .points { margin-top: 22px; display: grid; gap: 9px; }
 	.points li { position: relative; padding-left: 28px; }

@@ -16,10 +16,39 @@ export const H = 262;
 const x = (lon: number) => (lon - 12) * 100 * K;
 const y = (lat: number) => (51.1 - lat) * 100;
 
-export const outline = `M${border.map(([a, b]) => `${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join('L')}Z`;
-
 const at: Record<string, [number, number]> = {
 	Praha: [14.43, 50.08], Brno: [16.61, 49.2], Ostrava: [18.2, 49.8], Plzeň: [13.38, 49.75], Olomouc: [17.25, 49.6],
 	Liberec: [15.06, 50.77], 'Hradec Králové': [15.83, 50.21], 'České Budějovice': [14.47, 48.97], Zlín: [17.67, 49.2]
 };
-export const cities = Object.entries(at).map(([name, [a, b]]) => ({ name, left: (x(a) / W) * 100, top: (y(b) / H) * 100 }));
+const tint: Record<string, string> = {
+	Praha: '#e5484d', Brno: '#ff8f1f', Ostrava: '#3f78f2', Plzeň: '#f5b90a', Olomouc: '#8e5cf0',
+	Liberec: '#12a594', 'Hradec Králové': '#ee5f9b', 'České Budějovice': '#35a853', Zlín: '#17a9cf'
+};
+const points = border.map(([a, b]) => [x(a), y(b)]);
+function inside(px: number, py: number) {
+	let hit = false;
+	for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+		const [ax, ay] = points[i];
+		const [bx, by] = points[j];
+		if (ay > py !== by > py && px < ((bx - ax) * (py - ay)) / (by - ay) + ax) hit = !hit;
+	}
+	return hit;
+}
+
+/* Každý kraj je jedna cesta z teček, takže mapa má devět prvků místo tisíce. */
+const dots: Record<string, string> = {};
+for (let py = 4; py < H; py += 8) {
+	for (let px = 4; px < W; px += 8) {
+		if (!inside(px, py)) continue;
+		let best = '';
+		let min = Infinity;
+		for (const [name, [a, b]] of Object.entries(at)) {
+			const d = (x(a) - px) ** 2 + (y(b) - py) ** 2;
+			if (d < min) [min, best] = [d, name];
+		}
+		dots[best] = (dots[best] ?? '') + `M${px} ${py}h0`;
+	}
+}
+export const cities = Object.entries(at).map(([name, [a, b]]) => ({
+	name, left: (x(a) / W) * 100, top: (y(b) / H) * 100, color: tint[name], dots: dots[name]
+}));

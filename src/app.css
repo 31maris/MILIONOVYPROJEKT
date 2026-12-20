@@ -32,10 +32,6 @@
 	/* Stěna s nářadím */
 	--wall-dot: #0039d2;
 	--wall-shadow: #0034c0;
-	/* Obrázky oborů: pozadí, tečky, stín, tři tóny nářadí */
-	--sky-bg: #dfe9ff; --sky-dot: #c9daff; --sky-sh: #bfd3ff;
-	--ink-bg: #0a1c52; --ink-dot: #152c70; --ink-sh: #050f30; --ink-1: #4f83ff; --ink-3: #c3d6ff;
-	--mid-bg: #94b6ff; --mid-dot: #80a7ff; --mid-sh: #6f98f5;
 	--white: #fff;
 	--r-l: 24px;
 	--r-m: 18px;
@@ -60,9 +56,6 @@
 	--shade: rgb(0 0 0 / 0.18);
 	--wall-dot: #303033;
 	--wall-shadow: #050505;
-	--sky-bg: #ebebec; --sky-dot: #dadadc; --sky-sh: #cfcfd2;
-	--ink-bg: #050505; --ink-dot: #1e1e20; --ink-sh: #29292b; --ink-1: #d0d0d3; --ink-3: #77777c;
-	--mid-bg: #b4b4b8; --mid-dot: #a5a5a9; --mid-sh: #97979b;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

@@ -81,7 +81,7 @@
 	.wall {
 		display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: clamp(10px, 1.6vw, 20px); border-radius: var(--r-l); color: #fff;
 		background: radial-gradient(circle, var(--wall-dot) 2px, transparent 2.5px) 0 0 / 26px 26px var(--accent);
-		--ts: var(--wall-shadow); --t1: #fff; --t2: var(--soft-2); --t3: var(--ink);
+		--ts: var(--wall-shadow);
 	}
 	.wall button { display: grid; justify-items: center; align-content: start; gap: 12px; padding: 20px 4px 14px; border-radius: var(--r-m); font-size: 0.92rem; font-weight: 600; line-height: 1.2; text-align: center; transition: background-color 0.25s; }
 	.wall button:hover, .wall button[aria-pressed='true'] { background: var(--well); }

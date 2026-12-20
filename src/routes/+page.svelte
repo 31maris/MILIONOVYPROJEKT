@@ -88,7 +88,7 @@
 	li.on .text p { padding-top: 8px; }
 	.demo { margin-top: auto; padding: 0 24px 24px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 	.chip, .say { padding: 8px 15px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
-	.tile { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; background: #fff; --t1: var(--accent); --t2: var(--ink); --t3: var(--soft); }
+	.tile { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; background: #fff; }
 	.pick { box-shadow: inset 0 0 0 3px var(--accent); }
 	li.on .pick { box-shadow: 0 0 0 4px var(--ink); }
 	li:nth-child(3) .demo { flex-direction: column; align-items: flex-start; }

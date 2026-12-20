@@ -31,7 +31,7 @@
 			{#each people as p (p.id)}
 				<li class="row lifts" animate:flip={{ duration: 420, easing: cubicOut }} transition:fade={{ duration: 180 }}>
 					<div class="who">
-						<span class="pic"><Tool trade={p.trade} size={34} shadow={false} /></span>
+						<span class="pic" style="background:{p.color}"><Tool trade={p.trade} size={34} shadow={false} /></span>
 						<div><a href="/nabidka/{p.id}">{p.who}</a><p>{p.title}</p></div>
 					</div>
 					<div class="days">
@@ -57,7 +57,6 @@
 	.days button[aria-pressed='true'] { background: var(--ink); color: #fff; border-radius: 12px; }
 	.who { display: flex; align-items: center; gap: 16px; min-width: 0; }
 	.pic { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 16px; background: var(--tint); transition: background-color 0.2s; }
-	li:hover .pic { background: #fff; }
 	.who a { font-weight: 650; text-decoration: none; }
 	.who a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-m); }
 	.who p { color: var(--muted); font-size: 0.94rem; line-height: 1.35; }

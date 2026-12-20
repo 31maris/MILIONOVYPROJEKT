@@ -7,7 +7,7 @@
 	const missing = $derived(item.crew?.filter((c) => !c.have).map((c) => c.does).join(', '));
 </script>
 
-<svg viewBox="0 0 480 320" role="img" aria-label="Nákres projektu. Zatím chybí: {missing}.">
+<svg style="--c:{item.color}" viewBox="0 0 480 320" role="img" aria-label="Nákres projektu. Zatím chybí: {missing}.">
 	<rect class="ground" x="20" y="292" width="440" height="6" rx="3" />
 	{#if item.scene === 'dum'}
 		<g class={cls(1)} style="--i:1">
@@ -16,10 +16,10 @@
 		</g>
 		<g class={cls(0)} style="--i:0">
 			<rect class="d" x="66" y="246" width="356" height="14" rx="5" /><path class="dl" d="M420 253h38" stroke-width="8" />
-			<circle class="d" cx="206" cy="274" r="20" /><circle class="d" cx="256" cy="274" r="20" /><circle class="w" cx="206" cy="274" r="7" /><circle class="w" cx="256" cy="274" r="7" />
+			<circle class="d" cx="206" cy="274" r="20" /><circle class="d" cx="256" cy="274" r="20" /><circle class="t" cx="206" cy="274" r="7" /><circle class="t" cx="256" cy="274" r="7" />
 		</g>
 		<g class={cls(2)} style="--i:2">
-			<rect class="w" x="202" y="156" width="88" height="54" rx="5" /><path class="dl" d="M246 124v22" stroke-width="3" /><path class="d" d="M234 146h24l7 14h-38z" /><circle class="t" cx="246" cy="165" r="6" />
+			<path class="dl" d="M246 124v22" stroke-width="3" /><path class="d" d="M234 146h24l7 14h-38z" /><circle class="w" cx="246" cy="165" r="7" />
 		</g>
 		<g class={cls(3)} style="--i:3">
 			<rect class="d" x="330" y="146" width="40" height="62" rx="14" /><path class="dl" d="M340 208v28h-24M360 208v44" stroke-width="6" />
@@ -46,7 +46,7 @@
 			{#each [150, 210, 270, 330] as x (x)}<path class="t" d="M{x - 9} 90h18l8 24h-34z" /><circle class="w" cx={x} cy="116" r="6" />{/each}
 		</g>
 		<g class={cls(1)} style="--i:1">
-			{#each [112, 324] as x (x)}<rect class="d" {x} y="140" width="44" height="76" rx="5" /><circle class="w" cx={x + 22} cy="160" r="9" /><circle class="w" cx={x + 22} cy="192" r="14" />{/each}
+			{#each [112, 324] as x (x)}<rect class="d" {x} y="140" width="44" height="76" rx="5" /><circle class="t" cx={x + 22} cy="160" r="9" /><circle class="t" cx={x + 22} cy="192" r="14" />{/each}
 		</g>
 		<g class={cls(2)} style="--i:2">
 			<rect class="t" x="100" y="216" width="280" height="16" rx="3" /><rect class="m" x="112" y="232" width="256" height="60" />
@@ -62,8 +62,8 @@
 <style>
 	svg { display: block; width: 100%; height: auto; overflow: visible; }
 	.ground { fill: var(--tint-2); }
-	.t { fill: var(--accent); } .m { fill: var(--soft); } .d { fill: var(--ink); } .w { fill: #fff; } .s { fill: var(--tint); }
-	.dl { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+	.t { fill: var(--c); } .m { fill: color-mix(in srgb, var(--c) 52%, #fff); } .d { fill: #2a2e35; } .w { fill: #ffe9a3; } .s { fill: color-mix(in srgb, var(--c) 14%, #fff); }
+	.dl { fill: none; stroke: #2a2e35; stroke-linecap: round; stroke-linejoin: round; }
 	.part { animation: place 0.6s var(--spring) backwards; animation-delay: calc(var(--i) * 90ms); }
 	.part > :global(*) { transition: fill 0.35s, stroke 0.35s; }
 	@keyframes place { from { transform: translateY(-34px); opacity: 0; } }
