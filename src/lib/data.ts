@@ -1,0 +1,123 @@
+export type Kind = 'firma' | 'projekt' | 'clovek';
+
+export interface Listing {
+	id: string;
+	kind: Kind;
+	title: string;
+	who: string;
+	trade: string;
+	place: string;
+	form: string;
+	pay: string;
+	start: string;
+	text: string;
+	points: string[];
+	verified?: boolean;
+	boosted?: boolean;
+}
+
+export const kinds: Record<Kind, { filter: string; verb: string; long: string; contact: string }> = {
+	firma: { filter: 'Firmy', verb: 'Firma hledá', long: 'Hledám lidi do firmy', contact: 'Mám zájem' },
+	projekt: { filter: 'Projekty', verb: 'Projekt hledá', long: 'Sháním lidi do projektu', contact: 'Chci se přidat' },
+	clovek: { filter: 'Lidé', verb: 'Nabízí se', long: 'Nabízím svoji práci', contact: 'Oslovit' }
+};
+
+export const trades = [
+	'Stavba', 'Elektro', 'Voda a topení', 'Dřevo', 'Kov', 'Zahrada',
+	'Sklad', 'Výroba', 'Stěhování', 'Úklid', 'Gastro', 'Akce'
+];
+
+export const places = [
+	'Praha', 'Brno', 'Ostrava', 'Plzeň', 'Olomouc', 'Liberec',
+	'Hradec Králové', 'České Budějovice', 'Zlín', 'Celá ČR'
+];
+
+export const forms = ['Hlavní poměr', 'Brigáda', 'Zakázka na IČO', 'Parťák do projektu'];
+
+/** Ukázkový obsah. Až přijde databáze, nahradí se dotazem na server. */
+export const samples: Listing[] = [
+	{
+		id: 'zednik-rekonstrukce-brno', kind: 'firma', boosted: true, verified: true,
+		title: 'Zedník na rekonstrukce bytů', who: 'Stavby Hrubeš', trade: 'Stavba', place: 'Brno',
+		form: 'Hlavní poměr', pay: '280–340 Kč/h', start: 'Od ledna',
+		text: 'Děláme rekonstrukce starších bytů v Brně. Hledáme zedníka, který zvládne příčky, omítky a obklady a nepotřebuje nad sebou nikoho stát. Jezdíme ve dvojicích, nářadí i auto jsou firemní.',
+		points: ['Praxe alespoň dva roky', 'Řidičák skupiny B', 'Nářadí a pracovní oblečení dostaneš']
+	},
+	{
+		id: 'komunitni-dilna-ostrava', kind: 'projekt',
+		title: 'Stavíme komunitní dílnu, chybí truhlář', who: 'Dílna Vítkovice', trade: 'Dřevo', place: 'Ostrava',
+		form: 'Parťák do projektu', pay: 'Podíl z kurzů', start: 'Únor až květen',
+		text: 'Ze staré garáže děláme dílnu, kde si lidé půjčí stroje a naučí se řemeslo. Máme prostor i svářeče. Potřebujeme truhláře, který navrhne ponky, sklad dřeva a později povede kurzy.',
+		points: ['Dva večery týdně a soboty', 'Materiál platí projekt', 'Podíl z každého kurzu, který povedeš']
+	},
+	{
+		id: 'elektrikar-volny-praha', kind: 'clovek', verified: true,
+		title: 'Elektrikář, volný na menší zakázky', who: 'Radim K.', trade: 'Elektro', place: 'Praha',
+		form: 'Zakázka na IČO', pay: 'od 550 Kč/h', start: 'Večery a víkendy',
+		text: 'Dělám rozvody v bytech, výměny rozvaděčů a zapojení kuchyní. Přijedu se podívat, řeknu cenu předem a po práci uklidím. Revizi umím zajistit.',
+		points: ['Osvědčení pro práci na elektroinstalaci', 'Vlastní nářadí a auto', 'Praha a okolí do 30 km']
+	},
+	{
+		id: 'vikendova-parta-stehovani', kind: 'firma',
+		title: 'Výpomoc na stěhování, dva víkendy', who: 'Přesuny Malík', trade: 'Stěhování', place: 'Plzeň',
+		form: 'Brigáda', pay: '220 Kč/h', start: '10. a 17. ledna',
+		text: 'Stěhujeme menší kancelář do druhého patra s výtahem. Hledáme čtyři lidi na nošení a balení. Výplata v den práce.',
+		points: ['Od 18 let', 'Sraz v 8:00 u nákladového nádraží', 'Oběd zajištěný']
+	},
+	{
+		id: 'tiny-house-partaci', kind: 'projekt', verified: true,
+		title: 'Tiny house na prodej: hledáme tesaře a instalatéra', who: 'Projekt Osmnáct metrů', trade: 'Stavba', place: 'Liberec',
+		form: 'Parťák do projektu', pay: 'Podíl ze zisku', start: 'Od března',
+		text: 'Stavíme první malý dům na kolech a chceme ho prodat, abychom mohli postavit další. Podvozek a výkresy jsou hotové, hala je zaplacená do konce roku.',
+		points: ['Podíl ze zisku podle odpracovaných hodin', 'Písemná dohoda před začátkem', 'Hala v Liberci, práce hlavně o víkendech']
+	},
+	{
+		id: 'zahradnice-olomouc', kind: 'clovek',
+		title: 'Zahradnice na sezónní údržbu i zakládání zahrad', who: 'Jana P.', trade: 'Zahrada', place: 'Olomouc',
+		form: 'Zakázka na IČO', pay: 'Dohodou', start: 'Od března',
+		text: 'Zakládám záhony a trávníky, stříhám živé ploty a ovocné stromy. Ráda vezmu pravidelnou péči o zahradu jednou za dva týdny.',
+		points: ['Vlastní technika', 'Olomouc a okolí', 'Poradím s výběrem rostlin']
+	},
+	{
+		id: 'svarec-vyroba-zlin', kind: 'firma', verified: true,
+		title: 'Svářeč CO₂ do zámečnické výroby', who: 'Kovo Sedlář', trade: 'Kov', place: 'Zlín',
+		form: 'Hlavní poměr', pay: '42 000–50 000 Kč', start: 'Ihned',
+		text: 'Vyrábíme brány, zábradlí a ocelové schody na míru. Jednosměnný provoz, kusová výroba, každý týden něco jiného.',
+		points: ['Platný svářečský průkaz', 'Čtení výkresů', 'Pondělí až pátek, 6:00–14:30']
+	},
+	{
+		id: 'stavba-podia-festival', kind: 'projekt',
+		title: 'Malý festival hledá partu na stavbu pódia', who: 'Louka Fest', trade: 'Akce', place: 'České Budějovice',
+		form: 'Brigáda', pay: '200 Kč/h a vstup', start: '18.–22. června',
+		text: 'Pátý ročník festivalu na louce. Potřebujeme šest lidí na stavbu pódia, stánků a oplocení a potom na úklid.',
+		points: ['Spaní a jídlo na místě', 'Zkušenost s nářadím výhodou', 'Můžete přijít jako parta']
+	},
+	{
+		id: 'skladnik-vzv-hradec', kind: 'clovek',
+		title: 'Skladník s průkazem na vysokozdvižný vozík', who: 'Tomáš V.', trade: 'Sklad', place: 'Hradec Králové',
+		form: 'Hlavní poměr', pay: 'od 34 000 Kč', start: 'Od února',
+		text: 'Šest let ve skladu s náhradními díly. Umím příjem, vychystávání i inventury. Hledám stálé místo, směny mi nevadí.',
+		points: ['Průkaz na VZV', 'Dojedu do 25 km', 'Ranní i odpolední směny']
+	},
+	{
+		id: 'pomocna-sila-kuchyne', kind: 'firma',
+		title: 'Pomocná síla do kuchyně, obědy', who: 'Bistro Na Rohu', trade: 'Gastro', place: 'Brno',
+		form: 'Brigáda', pay: '180 Kč/h', start: 'Ihned',
+		text: 'Vaříme kolem stovky obědů denně. Potřebujeme ruce na přípravu zeleniny, výdej a mytí nádobí od pondělí do pátku.',
+		points: ['Směna 8:00–14:00', 'Stačí dva dny v týdnu', 'Oběd zdarma']
+	},
+	{
+		id: 'instalater-koupelny', kind: 'clovek', verified: true,
+		title: 'Instalatér na koupelny a topení', who: 'Petr D.', trade: 'Voda a topení', place: 'Ostrava',
+		form: 'Zakázka na IČO', pay: 'od 600 Kč/h', start: 'Od 12. ledna',
+		text: 'Rozvody vody a odpadů, podlahové topení, výměny kotlů. Spolupracuji s obkladačem, takže zvládneme celou koupelnu.',
+		points: ['Patnáct let praxe', 'Rozpočet předem', 'Ostravsko a Opavsko']
+	},
+	{
+		id: 'uklid-po-stavbe', kind: 'firma',
+		title: 'Úklid po stavbě, tříčlenná parta', who: 'Čisto Praha 9', trade: 'Úklid', place: 'Praha',
+		form: 'Zakázka na IČO', pay: '18 000 Kč za zakázku', start: 'Poslední týden v lednu',
+		text: 'Nový bytový dům, osm bytů a společné chodby. Hledáme partu, která to zvládne za tři dny včetně oken.',
+		points: ['Tři dny práce', 'Voda a elektřina na místě', 'Platba do sedmi dnů']
+	}
+];
