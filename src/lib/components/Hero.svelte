@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { places, trades } from '../data';
+	import { trades } from '../data';
 	import { count, filters, match, store } from '../store.svelte';
+	import { regions } from '../towns';
 	import Choices from './Choices.svelte';
 	import Morph from './Morph.svelte';
 	import Tool from './Tool.svelte';
@@ -13,7 +14,7 @@
 	const addHref = $derived(
 		`/pridat?druh=${kind === 'prace' ? 'clovek' : 'firma'}` +
 			(trade ? `&obor=${encodeURIComponent(trade)}` : '') +
-			(place ? `&misto=${encodeURIComponent(place)}` : '')
+			(place ? `&kraj=${encodeURIComponent(place)}` : '')
 	);
 
 	function show(e: SubmitEvent) {
@@ -40,8 +41,8 @@
 				<Morph label="Vyber obor" value={trade} {trade} width={440} fill>
 					{#snippet children(close)}<Choices options={trades} any="Všechny obory" icons bind:value={trade} done={close} />{/snippet}
 				</Morph>
-				<Morph label="Celá ČR" value={place} width={400} fill>
-					{#snippet children(close)}<Choices options={places.slice(0, -1)} any="Celá ČR" bind:value={place} done={close} />{/snippet}
+				<Morph label="Celá ČR" value={place} width={440} fill>
+					{#snippet children(close)}<Choices options={regions} any="Celá ČR" bind:value={place} done={close} />{/snippet}
 				</Morph>
 			</div>
 			{#if found}

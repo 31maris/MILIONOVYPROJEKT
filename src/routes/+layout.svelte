@@ -104,7 +104,7 @@
 	.kinds a:hover { background: var(--well-2); }
 	.kinds a:focus-visible { outline-color: #fff; outline-offset: -3px; }
 	.kinds strong { display: block; font-size: 1.1rem; font-weight: 650; }
-	footer { margin-top: 24px; padding-block: clamp(40px, 5vw, 64px) 28px; background: var(--deep); color: #fff; }
+	footer { margin-top: 24px; padding-block: clamp(40px, 5vw, 64px) 28px; background: radial-gradient(circle, var(--wall-dot) 2px, transparent 2.5px) 0 0 / 26px 26px var(--accent); color: #fff; }
 	footer :global(:focus-visible) { outline-color: #fff; }
 	.call { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
 	.call p { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; font-stretch: 106%; letter-spacing: -0.025em; line-height: 1.1; }
@@ -113,6 +113,7 @@
 	.links h2 { font-size: 1.05rem; margin-bottom: 8px; letter-spacing: -0.01em; }
 	.two { columns: 2; }
 	.links a { display: inline-block; padding: 5px 0; text-decoration: none; }
+	.links a, .end span { background: var(--accent); }
 	.links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 	.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 44px; font-size: 1rem; }
 	@media (max-width: 1020px) { .how { display: none; } }

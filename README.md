@@ -22,9 +22,21 @@ Kontrola typů: `npm run check`. Ostrá verze: `npm run build`, výstup je ve sl
 - `src/lib/components/Job.svelte`: řádek výpisu (kdo, co, kde, za kolik)
 - `src/lib/components/Morph.svelte`: tlačítko, které samo vyroste v panel
 - `src/lib/components/Projects.svelte` a `Scene.svelte`: projekty a nákres, kde chybí práce chybějících lidí
-- `src/lib/components/Places.svelte` a `CzMap.svelte`: mapa Česka s nabídkami
+- `src/lib/more.ts`: další vymyšlené nabídky, aby byl výpis i mapa plné
+- `src/lib/towns.ts`: města se souřadnicemi a kraje
+- `src/lib/components/Places.svelte`, `OfferMap.svelte`, `Pin.svelte`: přibližovací mapa s nabídkami
+- `src/lib/components/CzMap.svelte` a `src/lib/shapes.ts`: malá mapka krajů v detailu nabídky
+- `static/mapa`: hranice krajů a obcí (TopoJSON), obce se stahují až po přiblížení
 - `src/lib/components/Week.svelte`: výběr dne a kdo má čas
 - `src/lib/components/Calc.svelte`: kalkulačka zakázky
 - `src/lib/components/ThemeSwitch.svelte`: přepínač modrého a černobílého vzhledu
 - `src/app.css`: barvy obou vzhledů, písmo, tlačítka, přechody mezi stránkami
 - `docs/RESEARCH.md`: jak fungují podobné služby a co z toho plyne
+
+## Zdroje mapy
+
+- Hranice krajů a obcí: ČÚZK, CC BY 4.0, přes [czech-geojson](https://github.com/siwekm/czech-geojson), zjednodušeno
+- Podklad: [OpenFreeMap](https://openfreemap.org), OpenMapTiles, data OpenStreetMap
+- Vykreslení: MapLibre GL
+
+Uvedení zdrojů v rohu mapy musí zůstat.

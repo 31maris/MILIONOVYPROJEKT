@@ -42,7 +42,8 @@
 	.pay strong { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.015em; }
 	button { position: relative; z-index: 1; justify-self: end; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border-radius: var(--r-s); color: var(--accent); font-weight: 600; transition: background-color 0.2s; }
 	button:hover { background: var(--tint); }
-	.boosted { box-shadow: inset 4px 0 0 var(--accent); }
+	.boosted { background: color-mix(in srgb, var(--tint) 55%, #fff); }
+	.boosted:hover { background: var(--tint); }
 	@container (max-width: 860px) {
 		.job { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; padding: 18px 16px; }
 		.where { grid-column: 2; }

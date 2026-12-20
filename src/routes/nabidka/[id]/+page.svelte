@@ -9,6 +9,7 @@
 	import Tool from '#lib/components/Tool.svelte';
 	import { kinds, week } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
+	import { regionName, spot } from '#lib/towns.ts';
 	import type { PageProps } from './$types';
 
 	let { data, params }: PageProps = $props();
@@ -25,6 +26,7 @@
 					.map(({ l }) => l)
 			: []
 	);
+	const where = $derived(item ? spot(item) : null);
 	let hot = $state(-1);
 	const next = $derived(
 		{
@@ -86,6 +88,8 @@
 				</dl>
 				<div class="cta">
 					{#if own}
+						<button class="btn" type="button" onclick={() => store.boost(params.id)}>{item.boosted ? 'Zrušit topování' : 'Topovat nabídku'}</button>
+						<p class="hint">{item.boosted ? 'Nabídka je nahoře ve výpisu i zvýrazněná na mapě.' : 'Posune nabídku nahoru. V prototypu na zkoušku zdarma.'}</p>
 						<button class="btn soft" type="button" onclick={remove}>Smazat nabídku</button>
 					{:else}
 						<Morph label={kinds[item.kind].contact} tone="blue" width={320} fill>
@@ -102,7 +106,7 @@
 						</Morph>
 					{/if}
 				</div>
-				{#if item.place !== 'Celá ČR'}<div class="map"><CzMap value={item.place} /><p>{item.place}</p></div>{/if}
+				{#if where}<div class="map"><CzMap region={where.region} at={where.at} /><p>{item.place}{where.region === item.place ? '' : `, ${regionName(where.region)}`}</p></div>{/if}
 			</aside>
 		</div>
 
@@ -154,6 +158,7 @@
 	.cta .btn { width: 100%; }
 	form { display: grid; gap: 14px; padding: 2px 4px 4px; }
 	form .field :is(input, textarea) { background: #fff; color: var(--ink); }
+	.hint { padding: 8px 6px 16px; color: var(--muted); line-height: 1.4; }
 	.ok { padding: 4px 8px 10px; }
 	section { padding: 72px 0 40px; }
 	.rows { margin-top: 22px; border: 1.5px solid var(--line); border-radius: var(--r-l); overflow: hidden; }

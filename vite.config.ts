@@ -3,6 +3,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// MapLibre má vlastní worker jako ES modul.
+	worker: { format: 'es' },
+	optimizeDeps: { exclude: ['maplibre-gl'] },
 	plugins: [
 		sveltekit({
 			compilerOptions: {

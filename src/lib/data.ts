@@ -1,3 +1,5 @@
+import { more } from './more';
+
 export type Kind = 'firma' | 'projekt' | 'clovek';
 
 export interface Listing {
@@ -17,6 +19,9 @@ export interface Listing {
 	mark?: string;
 	verified?: boolean;
 	boosted?: boolean;
+	/** Obec mimo seznam měst: poloha a kraj. */
+	at?: [number, number];
+	region?: string;
 	/** Parta projektu. Obrázek scény se skládá z dílů, jeden za každou roli. */
 	scene?: 'dum' | 'dilna' | 'podium';
 	crew?: { role: string; trade: string; have: boolean; does: string }[];
@@ -72,7 +77,7 @@ export const places = [
 export const forms = ['Hlavní poměr', 'Brigáda', 'Zakázka na IČO', 'Parťák do projektu'];
 
 /** Ukázkový obsah. Až přijde databáze, nahradí se dotazem na server. */
-export const samples: Listing[] = [
+const base: Listing[] = [
 	{
 		id: 'zednik-rekonstrukce-brno', kind: 'firma', color: '#e2502f', mark: 'cihly', boosted: true, verified: true,
 		title: 'Zedník na rekonstrukce bytů', who: 'Stavby Hrubeš', trade: 'Stavba', place: 'Brno',
@@ -139,7 +144,7 @@ export const samples: Listing[] = [
 		points: ['Platný svářečský průkaz', 'Čtení výkresů', 'Pondělí až pátek, 6:00–14:30']
 	},
 	{
-		id: 'stavba-podia-festival', kind: 'projekt', color: '#6d4be0', mark: 'slunce',
+		id: 'stavba-podia-festival', kind: 'projekt', color: '#6d4be0', mark: 'slunce', boosted: true,
 		title: 'Malý festival hledá partu na stavbu pódia', who: 'Louka Fest', trade: 'Akce', place: 'České Budějovice',
 		form: 'Brigáda', pay: '200 Kč/h a vstup', start: '18.–22. června',
 		text: 'Pátý ročník festivalu na louce. Potřebujeme šest lidí na stavbu pódia, stánků a oplocení a potom na úklid.',
@@ -168,7 +173,7 @@ export const samples: Listing[] = [
 		points: ['Směna 8:00–14:00', 'Stačí dva dny v týdnu', 'Oběd zdarma']
 	},
 	{
-		id: 'instalater-koupelny', kind: 'clovek', color: '#b9defa', verified: true,
+		id: 'instalater-koupelny', kind: 'clovek', color: '#b9defa', boosted: true, verified: true,
 		title: 'Instalatér na koupelny a topení', who: 'Petr D.', trade: 'Voda a topení', place: 'Ostrava',
 		form: 'Zakázka na IČO', pay: 'od 600 Kč/h', start: 'Od 12. ledna',
 		text: 'Rozvody vody a odpadů, podlahové topení, výměny kotlů. Spolupracuji s obkladačem, takže zvládneme celou koupelnu.',
@@ -199,3 +204,4 @@ export const samples: Listing[] = [
 		days: [0, 0, 0, 1, 2, 2, 2]
 	}
 ];
+export const samples: Listing[] = [...base, ...more];

@@ -3,10 +3,13 @@
 	import { onMount } from 'svelte';
 	import Job from '#lib/components/Job.svelte';
 	import Tool from '#lib/components/Tool.svelte';
-	import { colors, forms, kinds, onColor, places, trades, type Kind, type Listing } from '#lib/data.ts';
+	import { colors, forms, kinds, onColor, trades, type Kind, type Listing } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
+	import { regionName, regions, towns } from '#lib/towns.ts';
 
-	let d = $state({ kind: 'firma' as Kind, title: '', who: '', trade: 'Stavba', place: 'Praha', form: forms[0], pay: '', start: '', text: '', color: colors[0] });
+	let d = $state({ kind: 'firma' as Kind, title: '', who: '', trade: 'Stavba', place: 'Praha', form: forms[0], pay: '', start: '', text: '', color: colors[0], boosted: false, at: undefined as [number, number] | undefined, region: undefined as string | undefined });
+	/** Obec vybraná na mapě, která není v seznamu měst. */
+	let extra = $state('');
 	const ph = $derived(
 		{
 			firma: { title: 'Zedník na rekonstrukce', who: 'Název firmy', pay: '250 Kč/h', text: 'Co se bude dělat, s kým a kde' },
@@ -26,7 +29,16 @@
 		if (trades.includes(q.get('obor') ?? '')) d.trade = q.get('obor')!;
 		d.pay = q.get('odmena')?.slice(0, 30) ?? '';
 		if (d.pay) d.form = forms[2];
-		if (places.includes(q.get('misto') ?? '')) d.place = q.get('misto')!;
+		d.boosted = q.has('top');
+		const town = q.get('misto')?.slice(0, 60) ?? '';
+		const region = q.get('kraj') ?? '';
+		const at = (q.get('bod') ?? '').split(',').map(Number);
+		if (town in towns) d.place = town;
+		else if (town && regions.includes(region) && at.length === 2 && at.every(Number.isFinite)) {
+			extra = d.place = town;
+			d.at = [at[0], at[1]];
+			d.region = region;
+		} else if (regions.includes(region)) d.place = Object.keys(towns).find((t) => towns[t][2] === region)!;
 	});
 
 	function pickKind(k: Kind) {
@@ -79,13 +91,24 @@
 					{/each}
 				</div>
 			</fieldset>
-			<label class="field"><span>Místo</span><select bind:value={d.place}>{#each places as t (t)}<option>{t}</option>{/each}</select></label>
+			<label class="field"><span>Místo</span><select bind:value={d.place}>
+				{#if extra}<option>{extra}</option>{/if}
+				<option>Celá ČR</option>
+				{#each regions as r (r)}<optgroup label={regionName(r)}>{#each Object.keys(towns).filter((t) => towns[t][2] === r) as t (t)}<option>{t}</option>{/each}</optgroup>{/each}
+			</select></label>
 			<label class="field"><span>Typ práce</span><select bind:value={d.form}>{#each forms as t (t)}<option>{t}</option>{/each}</select></label>
 			<label class="field"><span>Odměna (nepovinné)</span><input maxlength="30" placeholder={ph.pay} bind:value={d.pay} /></label>
 			<label class="field"><span>Začátek (nepovinné)</span><input maxlength="40" placeholder="Ihned, od března, o víkendech" bind:value={d.start} /></label>
 			<label class="field full"><span>Popis</span><textarea required maxlength="1200" placeholder={ph.text} bind:value={d.text}></textarea></label>
+			<fieldset class="full">
+				<legend>Viditelnost</legend>
+				<div class="boost">
+					<label><input type="radio" name="top" value={false} bind:group={d.boosted} /><strong>Základní</strong><span>Zdarma. Nabídka je ve výpisu a na mapě.</span></label>
+					<label><input type="radio" name="top" value={true} bind:group={d.boosted} /><strong>Topovaná</strong><span>Nahoře ve výpisu a zvýrazněná na mapě. Cenu připravujeme, v prototypu je na zkoušku zdarma.</span></label>
+				</div>
+			</fieldset>
 			<div class="full end">
-				<button class="btn">Zveřejnit zdarma</button>
+				<button class="btn">Zveřejnit nabídku</button>
 				<p>V prototypu se nabídka uloží jen do tohoto prohlížeče.</p>
 			</div>
 		</form>
@@ -122,6 +145,14 @@
 	.swatches label:has(:checked)::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--on); }
 	.swatches label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 	.swatches input { position: absolute; opacity: 0; pointer-events: none; }
+	.boost { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+	.boost label { position: relative; display: grid; align-content: start; gap: 2px; padding: 16px 18px; border-radius: var(--r-m); border: 2px solid var(--line); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+	.boost label:hover { background: var(--wash); }
+	.boost label:has(:checked) { border-color: var(--accent); background: var(--tint); }
+	.boost label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+	.boost input { position: absolute; opacity: 0; pointer-events: none; }
+	.boost strong { font-size: 1.1rem; font-weight: 650; }
+	.boost span { color: var(--muted); line-height: 1.4; }
 	.end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--muted); }
 	aside { position: sticky; top: 20px; align-self: start; display: grid; gap: 12px; }
 	aside > p { font-weight: 600; }
@@ -131,7 +162,7 @@
 		aside { position: static; }
 	}
 	@media (max-width: 560px) {
-		form { grid-template-columns: minmax(0, 1fr); }
+		form, .boost { grid-template-columns: minmax(0, 1fr); }
 		.tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	}
 </style>

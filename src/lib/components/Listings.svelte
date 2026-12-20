@@ -2,8 +2,9 @@
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
 	import { fade } from 'svelte/transition';
-	import { forms, kinds, places, trades, type Kind } from '../data';
+	import { forms, kinds, trades, type Kind } from '../data';
 	import { count, filters as f, match, store, type KindFilter } from '../store.svelte';
+	import { regions } from '../towns';
 	import Choices from './Choices.svelte';
 	import Job from './Job.svelte';
 	import Morph from './Morph.svelte';
@@ -14,7 +15,9 @@
 	];
 	const shown = $derived(store.all.filter((l) => match(l, f) && (!f.saved || store.saved.includes(l.id))));
 	let all = $state(false);
-	const cut = $derived(all ? shown : shown.slice(0, 8));
+	const tops = $derived(shown.filter((l) => l.boosted));
+	const rest = $derived(shown.filter((l) => !l.boosted));
+	const cut = $derived(all ? rest : rest.slice(0, 8));
 	const active = $derived(!!(f.trade || f.place || f.form || f.query || f.saved || f.kind !== 'vse'));
 	const index = $derived(tabs.findIndex(([k]) => k === f.kind));
 </script>
@@ -38,8 +41,8 @@
 		<Morph label="Obor" value={f.trade} trade={f.trade} width={440}>
 			{#snippet children(close)}<Choices options={trades} any="Všechny obory" icons bind:value={f.trade} done={close} />{/snippet}
 		</Morph>
-		<Morph label="Místo" value={f.place} width={400}>
-			{#snippet children(close)}<Choices options={places.slice(0, -1)} any="Celá ČR" bind:value={f.place} done={close} />{/snippet}
+		<Morph label="Kraj" value={f.place} width={440}>
+			{#snippet children(close)}<Choices options={regions} any="Celá ČR" bind:value={f.place} done={close} />{/snippet}
 		</Morph>
 		<Morph label="Typ práce" value={f.form} width={340}>
 			{#snippet children(close)}<Choices options={forms} any="Jakýkoliv" bind:value={f.form} done={close} />{/snippet}
@@ -49,15 +52,23 @@
 	</div>
 
 	{#if shown.length}
-		<ul class="rows">
-			{#each cut as item (item.id)}
-				<li animate:flip={{ duration: 450, easing: cubicOut }} in:fade={{ duration: 260 }}>
-					<Job {item} />
-				</li>
-			{/each}
-		</ul>
-		{#if shown.length > 8}
-			<button class="btn soft rest" type="button" onclick={() => (all = !all)}>{all ? 'Ukázat míň' : `Ukázat další ${count(shown.length - 8)}`}</button>
+		{#if tops.length}
+			<div class="tops">
+				<p class="cap"><strong><svg width="15" height="17" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>Topované nabídky</strong><a href="/pridat?top=1">Chci být taky nahoře</a></p>
+				<ul>
+					{#each tops as item (item.id)}<li animate:flip={{ duration: 450, easing: cubicOut }} in:fade={{ duration: 260 }}><Job {item} /></li>{/each}
+				</ul>
+			</div>
+		{/if}
+		{#if cut.length}
+			<ul class="rows">
+				{#each cut as item (item.id)}
+					<li animate:flip={{ duration: 450, easing: cubicOut }} in:fade={{ duration: 260 }}><Job {item} /></li>
+				{/each}
+			</ul>
+		{/if}
+		{#if rest.length > 8}
+			<button class="btn soft rest" type="button" onclick={() => (all = !all)}>{all ? 'Ukázat míň' : `Ukázat další ${count(rest.length - 8)}`}</button>
 		{/if}
 	{:else}
 		<div class="empty">
@@ -81,6 +92,12 @@
 	.seg i { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 4); border-radius: var(--r-s); background: var(--accent); transform: translateX(calc(var(--i) * 100%)); transition: transform 0.5s var(--ease); }
 	.clear { min-height: 44px; padding: 0 10px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
 	.n { margin-left: auto; color: var(--muted); }
+	.tops { margin-bottom: 18px; border: 2px solid var(--accent); border-radius: var(--r-l); overflow: hidden; }
+	.tops li + li { border-top: 1.5px solid var(--tint-2); }
+	.cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 11px 20px; background: var(--accent); color: #fff; }
+	.cap strong { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+	.cap a { text-underline-offset: 4px; }
+	.cap a:focus-visible { outline-color: #fff; }
 	.rows { border: 1.5px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
 	.rows li + li { border-top: 1.5px solid var(--line); }
 	.rest { display: flex; margin: 20px auto 0; }

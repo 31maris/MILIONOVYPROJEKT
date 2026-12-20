@@ -1,5 +1,6 @@
 import { browser } from '$app/env';
 import { colors, samples, type Kind, type Listing } from './data';
+import { spot } from './towns';
 
 function load<T>(key: string, fallback: T): T {
 	if (!browser) return fallback;
@@ -42,6 +43,10 @@ class Store {
 		this.own = this.own.filter((l) => l.id !== id);
 		save('spojka:own', this.own);
 	}
+	boost(id: string) {
+		this.own = this.own.map((l) => (l.id === id ? { ...l, boosted: !l.boosted } : l));
+		save('spojka:own', this.own);
+	}
 	toggle(id: string) {
 		this.saved = this.saved.includes(id) ? this.saved.filter((s) => s !== id) : [...this.saved, id];
 		save('spojka:saved', this.saved);
@@ -72,10 +77,10 @@ const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCa
 export function match(l: Listing, f: { kind: KindFilter; trade: string; place: string; form: string; query?: string }) {
 	if (f.kind === 'prace' ? l.kind === 'clovek' : f.kind !== 'vse' && l.kind !== f.kind) return false;
 	if (f.trade && l.trade !== f.trade) return false;
-	if (f.place && l.place !== f.place && l.place !== 'Celá ČR') return false;
+	if (f.place && l.place !== f.place && l.place !== 'Celá ČR' && spot(l)?.region !== f.place) return false;
 	if (f.form && l.form !== f.form) return false;
 	if (f.query) {
-		const hay = plain([l.title, l.who, l.trade, l.place, l.text].join(' '));
+		const hay = plain([l.title, l.who, l.trade, l.place, spot(l)?.region ?? '', l.text].join(' '));
 		return plain(f.query).split(/\s+/).every((w) => hay.includes(w));
 	}
 	return true;
