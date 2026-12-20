@@ -59,7 +59,7 @@
 	<div class="plans">
 		<div><h3>Start</h3><strong>0 Kč</strong><p>Přidání nabídky, hledání, ukládání a odpovědi bez omezení.</p></div>
 		<div><h3>Pro</h3><strong>Připravujeme</strong><p>Měsíční členství s topováním všech aktivních nabídek.</p></div>
-		<div><h3>VIP</h3><strong>Připravujeme</strong><p>Přednostní místo ve výpisu a výrazná velká karta.</p></div>
+		<div><h3>VIP</h3><strong>Připravujeme</strong><p>Přednostní místo ve výpisu a zvýrazněný řádek.</p></div>
 	</div>
 </section>
 
@@ -87,7 +87,7 @@
 	li.on .text { grid-template-rows: 1fr; opacity: 1; }
 	li.on .text p { padding-top: 8px; }
 	.demo { margin-top: auto; padding: 0 24px 24px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
-	.chip, .say { padding: 8px 15px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
+	.chip, .say { padding: 8px 15px; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 600; font-size: 1rem; white-space: nowrap; }
 	.tile { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; background: #fff; }
 	.pick { box-shadow: inset 0 0 0 3px var(--accent); }
 	li.on .pick { box-shadow: 0 0 0 4px var(--ink); }

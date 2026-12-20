@@ -1,20 +1,28 @@
 <script lang="ts">
-	let { options, value = $bindable(''), any, done }: { options: string[]; value?: string; any: string; done?: () => void } = $props();
+	import Tool from './Tool.svelte';
+	let { options, value = $bindable(''), any, icons = false, done }: { options: string[]; value?: string; any: string; icons?: boolean; done?: () => void } = $props();
 	function pick(v: string) {
 		value = v;
 		done?.();
 	}
 </script>
 
-<ul>
+<ul class={{ icons }}>
 	{#each [['', any], ...options.map((o) => [o, o])] as [v, text] (v)}
-		<li><button type="button" aria-pressed={value === v} onclick={() => pick(v)}>{text}</button></li>
+		<li class={{ all: !v }}>
+			<button type="button" aria-pressed={value === v} onclick={() => pick(v)}>
+				{#if icons && v}<Tool trade={v} size={28} shadow={false} />{/if}{text}
+			</button>
+		</li>
 	{/each}
 </ul>
 
 <style>
-	ul { display: flex; flex-wrap: wrap; gap: 6px; }
-	button { min-height: 44px; padding: 0 16px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--ink); font-weight: 500; transition: background-color 0.2s, border-radius 0.35s var(--ease); }
-	button:hover { background: color-mix(in srgb, var(--accent) 19%, transparent); border-radius: 12px; }
-	button[aria-pressed='true'] { background: var(--accent); color: #fff; border-radius: 12px; }
+	ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+	.all { grid-column: 1 / -1; }
+	button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 4px 12px; border-radius: var(--r-s); background: #fff; color: var(--ink); font-weight: 550; line-height: 1.2; text-align: left; transition: background-color 0.2s, color 0.2s; }
+	button:hover { background: var(--tint-2); }
+	button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+	button:focus-visible { outline-offset: -3px; }
+	button[aria-pressed='true']:focus-visible { outline-color: #fff; }
 </style>

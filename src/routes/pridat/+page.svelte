@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import Card from '#lib/components/Card.svelte';
+	import Job from '#lib/components/Job.svelte';
 	import Tool from '#lib/components/Tool.svelte';
 	import { colors, forms, kinds, onColor, places, trades, type Kind, type Listing } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
@@ -91,7 +91,7 @@
 		</form>
 		<aside>
 			<p>Takhle ji uvidí ostatní</p>
-			<div inert><Card item={preview} /></div>
+			<div class="look" inert><Job item={preview} /></div>
 		</aside>
 	</div>
 </div>
@@ -103,14 +103,14 @@
 	.kinds button { display: grid; gap: 2px; padding: 16px 20px; border-radius: var(--r-m); background: var(--well); text-align: left; transition: background-color 0.3s, color 0.3s, border-radius 0.45s var(--ease); }
 	.kinds strong { font-size: 1.08rem; font-weight: 650; }
 	.kinds button:hover { background: var(--well-2); }
-	.kinds button[aria-pressed='true'] { background: #fff; color: var(--accent); border-radius: 32px; }
-	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px clamp(32px, 6vw, 88px); padding: 36px 0 40px; }
+	.kinds button[aria-pressed='true'] { background: #fff; color: var(--accent); }
+	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 40px clamp(32px, 5vw, 72px); padding: 36px 0 40px; }
 	form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; align-content: start; }
 	.full { grid-column: 1 / -1; }
 	fieldset { border: 0; padding: 0; min-width: 0; }
-	legend { padding: 0 0 8px; font-weight: 600; font-size: 0.95rem; }
+	legend { padding: 0 0 8px; font-weight: 600; font-size: 1rem; }
 	.tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--tint); font-size: 0.82rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--tint); font-size: 0.9rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
 	.tools label:hover { background: var(--tint-2); }
 	.tools label:has(:checked) { background: var(--accent); color: #fff; }
 	.tools label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -124,7 +124,8 @@
 	.swatches input { position: absolute; opacity: 0; pointer-events: none; }
 	.end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--muted); }
 	aside { position: sticky; top: 20px; align-self: start; display: grid; gap: 12px; }
-	aside p { font-weight: 600; }
+	aside > p { font-weight: 600; }
+	.look { border: 1.5px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
 	@media (max-width: 860px) {
 		.kinds, .cols { grid-template-columns: minmax(0, 1fr); }
 		aside { position: static; }

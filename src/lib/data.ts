@@ -26,6 +26,24 @@ export interface Listing {
 
 export const week = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 
+/** „So a Ne celý den, Po až Pá část dne“ */
+export function freeText(days: number[]) {
+	return [2, 1]
+		.map((v) => {
+			const runs: number[][] = [];
+			days.forEach((d, i) => {
+				if (d !== v) return;
+				const last = runs.at(-1);
+				if (last && last.at(-1) === i - 1) last.push(i);
+				else runs.push([i]);
+			});
+			const text = runs.map((r) => (r.length > 2 ? `${week[r[0]]} až ${week[r.at(-1)!]}` : r.map((i) => week[i]).join(' a '))).join(', ');
+			return text && `${text} ${v === 2 ? 'celý den' : 'část dne'}`;
+		})
+		.filter(Boolean)
+		.join(', ');
+}
+
 export const kinds: Record<Kind, { filter: string; one: string; verb: string; long: string; hint: string; contact: string }> = {
 	firma: { filter: 'Firmy', one: 'Firma', verb: 'Firma hledá', long: 'Hledám lidi do firmy', hint: 'Zaměstnání, brigáda nebo zakázka', contact: 'Mám zájem' },
 	projekt: { filter: 'Projekty', one: 'Projekt', verb: 'Projekt hledá', long: 'Sháním lidi do projektu', hint: 'Společná věc, třeba za podíl', contact: 'Chci se přidat' },

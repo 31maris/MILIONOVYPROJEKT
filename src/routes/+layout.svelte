@@ -5,8 +5,9 @@
 	import { flushSync, onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import Morph from '#lib/components/Morph.svelte';
 	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
-	import { places, trades } from '#lib/data.ts';
+	import { kinds, places, trades } from '#lib/data.ts';
 	import { filters, morph, store } from '#lib/store.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -58,7 +59,13 @@
 		<a class="link how" href="/#jak">Jak to funguje</a>
 		<a class="link" href="/#nabidky" onclick={() => show({ saved: true })}>Uložené{#if store.saved.length}&nbsp;<b>{store.saved.length}</b>{/if}</a>
 		<ThemeSwitch />
-		{#if !adding}<a class="btn add" href="/pridat">Přidat<span class="more">&nbsp;nabídku</span></a>{/if}
+		{#if !adding}
+			<Morph label="Přidat nabídku" short="Přidat" tone="blue" width={340} name="add" right>
+				<ul class="kinds">
+					{#each Object.entries(kinds) as [k, v] (k)}<li><a href="/pridat?druh={k}"><strong>{v.long}</strong>{v.hint}</a></li>{/each}
+				</ul>
+			</Morph>
+		{/if}
 	</nav>
 </header>
 
@@ -80,7 +87,7 @@
 </footer>
 
 <style>
-	.skip { position: absolute; left: 16px; top: -80px; z-index: 50; background: var(--accent); color: #fff; padding: 12px 20px; border-radius: 99px; }
+	.skip { position: absolute; left: 16px; top: -80px; z-index: 50; background: var(--accent); color: #fff; padding: 12px 20px; border-radius: var(--r-b); }
 	.skip:focus { top: 12px; }
 	header { display: flex; align-items: center; justify-content: space-between; min-height: 76px; }
 	.logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 750; font-stretch: 110%; letter-spacing: -0.03em; text-decoration: none; }
@@ -92,9 +99,12 @@
 	.link { text-decoration: none; font-weight: 550; padding: 12px 0; }
 	.link:hover { color: var(--accent); }
 	.link b { color: var(--accent); }
-	.add { view-transition-name: add; }
-	.more { white-space: pre; margin-left: -10px; }
-	footer { margin-top: 24px; padding-block: clamp(40px, 5vw, 64px) 28px; background: radial-gradient(circle, var(--wall-dot) 2px, transparent 2.5px) 0 0 / 26px 26px var(--accent); color: #fff; }
+	.kinds { display: grid; gap: 6px; }
+	.kinds a { display: block; padding: 12px 16px; border-radius: var(--r-s); background: var(--well); line-height: 1.4; text-decoration: none; transition: background-color 0.2s; }
+	.kinds a:hover { background: var(--well-2); }
+	.kinds a:focus-visible { outline-color: #fff; outline-offset: -3px; }
+	.kinds strong { display: block; font-size: 1.1rem; font-weight: 650; }
+	footer { margin-top: 24px; padding-block: clamp(40px, 5vw, 64px) 28px; background: var(--deep); color: #fff; }
 	footer :global(:focus-visible) { outline-color: #fff; }
 	.call { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
 	.call p { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; font-stretch: 106%; letter-spacing: -0.025em; line-height: 1.1; }
@@ -102,18 +112,16 @@
 	.links nav { display: block; }
 	.links h2 { font-size: 1.05rem; margin-bottom: 8px; letter-spacing: -0.01em; }
 	.two { columns: 2; }
-	.links a { display: inline-block; padding: 5px 0; text-decoration: none; background: var(--accent); }
+	.links a { display: inline-block; padding: 5px 0; text-decoration: none; }
 	.links a:hover { text-decoration: underline; text-underline-offset: 4px; }
-	.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 44px; font-size: 0.92rem; }
-	.end span { background: var(--accent); }
+	.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 44px; font-size: 1rem; }
 	@media (max-width: 1020px) { .how { display: none; } }
 	@media (max-width: 720px) {
 		.links { grid-template-columns: minmax(0, 1fr); }
 		header { min-height: 72px; }
-		.more { display: none; }
-		.add { min-height: 44px; padding: 0 16px; }
 		header { gap: 10px; }
-		header nav { gap: 10px; }
-		.logo { font-size: 1.15rem; gap: 8px; }
+		header nav { gap: 9px; }
+		.logo { font-size: 1.1rem; gap: 7px; }
+		.link { font-size: 0.95rem; }
 	}
 </style>

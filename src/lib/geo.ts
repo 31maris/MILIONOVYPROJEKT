@@ -24,31 +24,37 @@ const tint: Record<string, string> = {
 	Praha: '#e5484d', Brno: '#ff8f1f', Ostrava: '#3f78f2', Plzeň: '#f5b90a', Olomouc: '#8e5cf0',
 	Liberec: '#12a594', 'Hradec Králové': '#ee5f9b', 'České Budějovice': '#35a853', Zlín: '#17a9cf'
 };
-const points = border.map(([a, b]) => [x(a), y(b)]);
-function inside(px: number, py: number) {
-	let hit = false;
-	for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-		const [ax, ay] = points[i];
-		const [bx, by] = points[j];
-		if (ay > py !== by > py && px < ((bx - ax) * (py - ay)) / (by - ay) + ax) hit = !hit;
+/** Kam v oblasti posadit popisek, aby se na mobilu nepřekrývaly. */
+const label: Record<string, [number, number]> = {
+	Praha: [146, 108], Brno: [284, 198], Ostrava: [409, 140], Plzeň: [72, 138], Olomouc: [332, 148],
+	Liberec: [194, 46], 'Hradec Králové': [252, 94], 'České Budějovice': [163, 193], Zlín: [374, 186]
+};
+export const outline = `M${border.map(([a, b]) => `${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join('L')}z`;
+
+/** Oblast města: všechno, co k němu má blíž než k ostatním. Obdélník mapy se postupně ořezává osami. */
+type P = [number, number];
+/* Střed Olomouce je pro dělení posunutý na západ, aby k ní patřil i celý Jeseník. */
+const seed = (name: string): P => (name === 'Olomouc' ? [x(17.02), y(49.7)] : [x(at[name][0]), y(at[name][1])]);
+function area(name: string) {
+	const [mx, my] = seed(name);
+	let poly: P[] = [[-9, -9], [W + 9, -9], [W + 9, H + 9], [-9, H + 9]];
+	for (const other in at) {
+		if (other === name) continue;
+		const [ox, oy] = seed(other);
+		const side = ([px, py]: P) => (px - (mx + ox) / 2) * (ox - mx) + (py - (my + oy) / 2) * (oy - my);
+		poly = poly.flatMap((p, i) => {
+			const q = poly[(i + 1) % poly.length];
+			const [a, b] = [side(p), side(q)];
+			const keep: P[] = a <= 0 ? [p] : [];
+			if (a < 0 !== b < 0) keep.push([p[0] + ((q[0] - p[0]) * a) / (a - b), p[1] + ((q[1] - p[1]) * a) / (a - b)]);
+			return keep;
+		});
 	}
-	return hit;
+	return `M${poly.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}z`;
 }
 
-/* Každý kraj je jedna cesta z teček, takže mapa má devět prvků místo tisíce. */
-const dots: Record<string, string> = {};
-for (let py = 4; py < H; py += 8) {
-	for (let px = 4; px < W; px += 8) {
-		if (!inside(px, py)) continue;
-		let best = '';
-		let min = Infinity;
-		for (const [name, [a, b]] of Object.entries(at)) {
-			const d = (x(a) - px) ** 2 + (y(b) - py) ** 2;
-			if (d < min) [min, best] = [d, name];
-		}
-		dots[best] = (dots[best] ?? '') + `M${px} ${py}h0`;
-	}
-}
 export const cities = Object.entries(at).map(([name, [a, b]]) => ({
-	name, left: (x(a) / W) * 100, top: (y(b) / H) * 100, color: tint[name], dots: dots[name]
+	name, color: tint[name], area: area(name),
+	x: (x(a) / W) * 100, y: (y(b) / H) * 100,
+	left: (label[name][0] / W) * 100, top: (label[name][1] / H) * 100
 }));

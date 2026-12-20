@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import Card from '#lib/components/Card.svelte';
-	import Cover from '#lib/components/Cover.svelte';
 	import Crew from '#lib/components/Crew.svelte';
 	import CzMap from '#lib/components/CzMap.svelte';
+	import Job from '#lib/components/Job.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import Scene from '#lib/components/Scene.svelte';
+	import Tool from '#lib/components/Tool.svelte';
 	import { kinds, week } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import type { PageProps } from './$types';
@@ -57,9 +57,11 @@
 		</div>
 		<div class="cols">
 			<div class="text">
-				<div class="pic"><Cover trade={item.trade} color={item.color} size={150} /></div>
-				<div class="who"><Logo {item} size={52} /><p>{kinds[item.kind].verb}<b>{item.who}</b></p></div>
-				<h1>{item.title}</h1>
+				<header style="--c:{item.color}">
+					<div class="who"><span class="mark"><Logo {item} size={72} /></span><p>{kinds[item.kind].verb}<b>{item.who}</b></p></div>
+					<h1>{item.title}</h1>
+					<div class="tool"><Tool trade={item.trade} size={120} /></div>
+				</header>
 				<p class="lead">{item.text}</p>
 				{#if item.points.length}<ul class="points">{#each item.points as p (p)}<li>{p}</li>{/each}</ul>{/if}
 				{#if item.crew}
@@ -86,7 +88,7 @@
 					{#if own}
 						<button class="btn soft" type="button" onclick={remove}>Smazat nabídku</button>
 					{:else}
-						<Morph label={kinds[item.kind].contact} tone="blue" width={320}>
+						<Morph label={kinds[item.kind].contact} tone="blue" width={320} fill>
 							{#if sent}
 								<p class="ok" role="status">Formulář funguje, ale tohle je prototyp: zpráva se nikam neodeslala. Doručování přijde s účty.</p>
 							{:else}
@@ -106,7 +108,7 @@
 
 		<section aria-labelledby="sh">
 			<h2 id="sh">Podobné nabídky</h2>
-			<div class="grid">{#each similar as s (s.id)}<Card item={s} />{/each}</div>
+			<ul class="rows">{#each similar as s (s.id)}<li><Job item={s} /></li>{/each}</ul>
 		</section>
 	</article>
 {:else if store.ready}
@@ -120,11 +122,13 @@
 	.row { display: flex; justify-content: space-between; padding: 8px 0 16px; }
 	.row .btn { min-height: 44px; }
 	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
-	.pic { view-transition-name: piece; height: clamp(190px, 25vw, 290px); border-radius: var(--r-l); overflow: hidden; }
-	.who { display: flex; align-items: center; gap: 14px; margin-top: 24px; color: var(--muted); line-height: 1.3; }
-	.who b { display: block; color: var(--ink); font-size: 1.1rem; font-weight: 650; }
-	h1 { margin-top: 16px; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.1; overflow-wrap: break-word; }
-	.lead { margin-top: 18px; font-size: 1.1rem; line-height: 1.6; max-width: 64ch; white-space: pre-line; overflow-wrap: break-word; }
+	header { position: relative; padding: clamp(20px, 3vw, 34px); border-radius: var(--r-l); background: color-mix(in srgb, var(--c) 15%, #fff); --ts: color-mix(in srgb, var(--c) 34%, #fff); }
+	.mark { view-transition-name: piece; }
+	.tool { position: absolute; right: clamp(16px, 3vw, 34px); top: clamp(16px, 2.4vw, 26px); }
+	.who { display: flex; align-items: center; gap: 16px; color: var(--ink); line-height: 1.35; padding-right: 130px; }
+	.who b { display: block; color: var(--ink); font-size: 1.2rem; font-weight: 650; }
+	h1 { margin-top: 26px; font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.1; overflow-wrap: break-word; }
+	.lead { margin-top: 26px; font-size: 1.15rem; line-height: 1.6; max-width: 64ch; white-space: pre-line; overflow-wrap: break-word; }
 	.text .points { margin-top: 22px; display: grid; gap: 9px; }
 	.points li { position: relative; padding-left: 28px; }
 	.points li::before { content: ''; position: absolute; left: 2px; top: 0.35em; width: 12px; height: 6px; border: solid var(--accent); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
@@ -147,15 +151,17 @@
 	dl div { display: flex; justify-content: space-between; gap: 20px; }
 	dt { color: var(--muted); }
 	dd { margin: 0; font-weight: 600; text-align: right; }
-	.cta :global(.morph), .cta :global(.pill), .cta .btn { width: 100%; }
+	.cta .btn { width: 100%; }
 	form { display: grid; gap: 14px; padding: 2px 4px 4px; }
 	form .field :is(input, textarea) { background: #fff; color: var(--ink); }
 	.ok { padding: 4px 8px 10px; }
 	section { padding: 72px 0 40px; }
-	.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+	.rows { margin-top: 22px; border: 1.5px solid var(--line); border-radius: var(--r-l); overflow: hidden; }
+	.rows li + li { border-top: 1.5px solid var(--line); }
 	.none { padding-block: 12vh; display: grid; gap: 24px; justify-items: start; }
+	@media (max-width: 560px) { .tool :global(svg) { width: 76px; height: 76px; } .who { padding-right: 84px; } }
 	@media (max-width: 860px) {
-		.cols, .grid { grid-template-columns: minmax(0, 1fr); }
+		.cols { grid-template-columns: minmax(0, 1fr); }
 		.crew { grid-template-columns: minmax(0, 1fr); }
 		aside { position: relative; top: 0; }
 	}

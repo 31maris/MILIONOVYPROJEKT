@@ -2,78 +2,72 @@
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
 	import { fade } from 'svelte/transition';
-	import { week } from '../data';
+	import { freeText, week, type Listing } from '../data';
 	import { store } from '../store.svelte';
-	import Tool from './Tool.svelte';
+	import Logo from './Logo.svelte';
 
-	const full = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
-	const words = ['nemá čas', 'část dne', 'celý den'];
-	let day = $state(-1);
-	const people = $derived(
-		store.all.filter((l) => l.days && (day < 0 || l.days[day] > 0)).sort((a, b) => (day < 0 ? 0 : b.days![day] - a.days![day]))
-	);
+	const full = ['Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'];
+	const when = ['V pondělí', 'V úterý', 'Ve středu', 'Ve čtvrtek', 'V pátek', 'V sobotu', 'V neděli'];
+	let day = $state(5);
+	const on = (v: number) => store.all.filter((l) => l.days?.[day] === v);
+	const groups = $derived<[string, Listing[]][]>([
+		[`${when[day]} mají volno celý den`, on(2)],
+		[`${when[day]} můžou část dne`, on(1)]
+	]);
 </script>
 
 <section class="wrap" aria-labelledby="wh">
-	<h2 id="wh">Kdo má kdy volno</h2>
-	<p class="sub">Běžný týden lidí, kteří se nabízejí. Klikni na den a zůstanou jen ti, co ten den můžou.</p>
+	<h2 id="wh">Kdy potřebuješ pomoct?</h2>
+	<p class="sub">Vyber den. Ukážeme ti, kdo má čas.</p>
 
-	<div class="table">
-		<div class="row head" role="group" aria-label="Vyber den">
-			<p aria-live="polite">{day < 0 ? 'Celý týden' : `V ${['pondělí', 'úterý', 'středu', 'čtvrtek', 'pátek', 'sobotu', 'neděli'][day]}`}</p>
-			<div class="days">
-				{#each week as d, i (d)}
-					<button type="button" aria-pressed={day === i} aria-label={full[i]} onclick={() => (day = day === i ? -1 : i)}>{d}</button>
-				{/each}
-			</div>
-		</div>
-		<ul>
-			{#each people as p (p.id)}
-				<li class="row lifts" animate:flip={{ duration: 420, easing: cubicOut }} transition:fade={{ duration: 180 }}>
-					<div class="who">
-						<span class="pic" style="background:{p.color}"><Tool trade={p.trade} size={34} shadow={false} /></span>
-						<div><a href="/nabidka/{p.id}">{p.who}</a><p>{p.title}</p></div>
-					</div>
-					<div class="days">
-						{#each p.days! as v, i (i)}<i class={['v' + v, day === i && 'now']}><span>{full[i]}: {words[v]}</span></i>{/each}
-					</div>
-					<p class="pay">{p.pay}<span>{p.place}</span></p>
-				</li>
-			{/each}
-		</ul>
-		<p class="key"><i class="v2"></i> celý den <i class="v1"></i> část dne <i class="v0"></i> nemá čas</p>
+	<div class="days" style="--i:{day}" role="group" aria-label="Vyber den">
+		<i aria-hidden="true"></i>
+		{#each full as d, i (d)}
+			<button type="button" aria-pressed={day === i} aria-label={d} onclick={() => (day = i)}><span class="l">{d}</span><span class="s">{week[i]}</span></button>
+		{/each}
+	</div>
+
+	<div class="groups" aria-live="polite">
+		{#each groups as [title, people], g (g)}
+			{#if people.length}
+				<div>
+					<h3>{title}</h3>
+					<ul>
+						{#each people as p (p.id)}
+							<li animate:flip={{ duration: 380, easing: cubicOut }} in:fade={{ duration: 260 }}>
+								<Logo item={p} size={54} />
+								<div><a href="/nabidka/{p.id}">{p.title}</a><p>{p.who}, {p.place}</p><p>Běžně: {freeText(p.days!)}</p></div>
+								<strong>{p.pay}</strong>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		{/each}
 	</div>
 </section>
 
 <style>
 	section { padding-top: clamp(72px, 8vw, 112px); }
-	.table { margin-top: 26px; border: 1.5px solid var(--line); border-radius: var(--r-l); padding: 8px; }
-	.row { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr) 150px; gap: 12px 28px; align-items: center; padding: 11px 16px; border-radius: var(--r-m); transition: background-color 0.2s; }
-	li.row:hover { background: var(--tint); }
-	.head p { font-weight: 650; }
-	.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-	.days button { min-height: 44px; border-radius: 99px; font-weight: 600; background: var(--tint); transition: background-color 0.2s, border-radius 0.35s var(--ease); }
-	.days button:hover { background: var(--tint-2); border-radius: 12px; }
-	.days button[aria-pressed='true'] { background: var(--ink); color: #fff; border-radius: 12px; }
-	.who { display: flex; align-items: center; gap: 16px; min-width: 0; }
-	.pic { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 16px; background: var(--tint); transition: background-color 0.2s; }
-	.who a { font-weight: 650; text-decoration: none; }
-	.who a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-m); }
-	.who p { color: var(--muted); font-size: 0.94rem; line-height: 1.35; }
-	i { display: block; height: 30px; border-radius: 9px; transition: transform 0.3s var(--spring); }
-	i span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	.v2 { background: var(--accent); }
-	.v1 { background: linear-gradient(to top, var(--accent) 50%, var(--tint-2) 50%); }
-	.v0 { background: none; border: 1.5px solid var(--line); }
-	.now { transform: scaleY(1.22); }
-	.pay { font-weight: 700; text-align: right; line-height: 1.35; }
-	.pay span { display: block; font-weight: 400; color: var(--muted); font-size: 0.94rem; }
-	.key { display: flex; align-items: center; gap: 8px; padding: 12px 16px 8px; color: var(--muted); font-size: 0.9rem; }
-	.key i { width: 16px; height: 16px; border-radius: 5px; }
-	.key i:not(:first-child) { margin-left: 12px; }
-	@media (max-width: 860px) {
-		.row { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 10px; }
-		.days { grid-column: 1 / -1; order: 3; }
-		.pay { max-width: 110px; }
+	.days { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 26px; padding: 5px; border-radius: var(--r-m); background: var(--tint); }
+	.days i { position: absolute; inset: 5px auto 5px 5px; width: calc((100% - 10px) / 7); border-radius: var(--r-s); background: var(--accent); transform: translateX(calc(var(--i) * 100%)); transition: transform 0.5s var(--ease); }
+	button { position: relative; min-height: 54px; border-radius: var(--r-s); font-weight: 600; transition: color 0.25s; }
+	button:hover { text-decoration: underline; text-underline-offset: 5px; }
+	button[aria-pressed='true'] { color: #fff; text-decoration: none; }
+	.s { display: none; }
+	.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 32px 48px; margin-top: 32px; min-height: 300px; align-content: start; }
+	h3 { padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-size: 1.15rem; letter-spacing: -0.01em; }
+	li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
+	a { font-weight: 650; text-decoration: none; line-height: 1.3; }
+	a::after { content: ''; position: absolute; inset: 0; }
+	li:hover a { text-decoration: underline; text-underline-offset: 4px; }
+	p { color: var(--muted); line-height: 1.4; }
+	.sub { line-height: 1.5; }
+	strong { font-weight: 700; text-align: right; }
+	@media (max-width: 860px) { .l { display: none; } .s { display: inline; } }
+	@media (max-width: 560px) {
+		.groups { min-height: 0; }
+		li { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 14px; }
+		li strong { grid-column: 2; text-align: left; }
 	}
 </style>

@@ -1,36 +1,81 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { flushSync, type Snippet } from 'svelte';
 	import Tool from './Tool.svelte';
 
-	/* Políčko, které se z tlačítka přelije do panelu. Animuje se jen clip-path, takže nepřepočítává layout. */
+	/*
+	 * Tlačítko, které samo vyroste v panel a zase se smrskne. Je to pořád jeden prvek:
+	 * popisek zůstává na místě, plus se otočí v křížek a mění se jen rozměry.
+	 */
 	let {
-		label, value = '', tone = 'sky', width = 320, trade = '', children
+		label, short = '', value = '', tone = 'sky', width = 320, trade = '', fill = false, right = false, name = '', children
 	}: {
-		label: string; value?: string; tone?: 'sky' | 'white' | 'blue'; width?: number; trade?: string;
+		label: string; short?: string; value?: string; tone?: 'sky' | 'blue'; width?: number; trade?: string;
+		/** Roztáhnout na šířku rodiče. */
+		fill?: boolean;
+		/** Růst doleva, když tlačítko stojí u pravého okraje. */
+		right?: boolean;
+		/** view-transition-name, když se panel má přelít do další stránky. */
+		name?: string;
 		children: Snippet<[() => void]>;
 	} = $props();
 
 	let open = $state(false);
+	/** Prvek je vytažený nad stránku (otevřený, nebo se právě zavírá). */
+	let live = $state(false);
+	let inner = $state(0);
 	let root: HTMLElement;
-	let btn: HTMLButtonElement;
-	let w = $state(120);
-	let h = $state(48);
-	let shift = $state(0);
+	let box: HTMLElement;
+	let head: HTMLButtonElement;
+	let anim: Animation | undefined;
 	const uid = $props.id();
 
-	function show() {
-		w = btn.offsetWidth;
-		h = btn.offsetHeight;
-		const r = btn.getBoundingClientRect();
-		const vw = document.documentElement.clientWidth;
-		const pw = Math.min(Math.max(width, w), vw - 24);
-		shift = Math.min(0, vw - 12 - (r.left + pw));
-		open = true;
+	const timing = () => ({
+		duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480,
+		easing: 'cubic-bezier(0.3, 0.95, 0.25, 1)'
+	});
+	const frame = (r: DOMRect, slot: DOMRect) => ({ width: `${r.width}px`, height: `${r.height}px`, left: `${r.left - slot.left}px` });
+
+	function hold(r: DOMRect) {
+		if (!fill) root.style.width = `${r.width}px`;
+		root.style.height = `${r.height}px`;
 	}
+	function release() {
+		root.style.width = root.style.height = box.style.width = box.style.left = '';
+	}
+
+	function show() {
+		const from = box.getBoundingClientRect();
+		if (!live) hold(from);
+		anim?.cancel();
+		const slot = root.getBoundingClientRect();
+		const vw = document.documentElement.clientWidth;
+		inner = Math.min(Math.max(width, slot.width), vw - 24);
+		flushSync(() => (open = live = true));
+		box.style.width = `${inner}px`;
+		box.style.left = `${Math.max(12 - slot.left, Math.min(right ? slot.width - inner : 0, vw - 12 - slot.left - inner))}px`;
+		anim = box.animate([frame(from, slot), frame(box.getBoundingClientRect(), slot)], timing());
+	}
+
 	function close(focus = true) {
 		if (!open) return;
-		open = false;
-		if (focus) btn.focus();
+		if (focus) head.focus({ preventScroll: true });
+		const from = box.getBoundingClientRect();
+		const was = root.getBoundingClientRect();
+		anim?.cancel();
+		/* Nový popisek může být jinak dlouhý, proto se cílová velikost změří až teď. */
+		flushSync(() => (open = live = false));
+		release();
+		const to = box.getBoundingClientRect();
+		flushSync(() => (live = true));
+		hold(to);
+		if (!fill) root.animate([{ width: `${was.width}px` }, { width: `${to.width}px` }], timing());
+		const slot = { left: to.left } as DOMRect;
+		const a = (anim = box.animate([{ ...frame(from, was) }, frame(to, slot)], timing()));
+		a.onfinish = () => {
+			if (anim !== a || open) return;
+			live = false;
+			release();
+		};
 	}
 </script>
 
@@ -40,50 +85,44 @@
 />
 
 <div
-	class={["morph", tone, { open }]} bind:this={root}
-	style="--w:{w}px;--h:{h}px;--x:{-shift}px;--pw:{width}px"
+	class={['morph', tone, { open, live, fill, tight: short, set: value && !open }]} bind:this={root} role="presentation"
 	onfocusout={(e) => open && e.relatedTarget && !root.contains(e.relatedTarget as Node) && close(false)}
 >
-	<button bind:this={btn} class={["pill", value && "set"]} type="button" aria-expanded={open} aria-controls={uid} onclick={() => (open ? close() : show())}>
-		<span class="v">{#if trade}{#key trade}<i><Tool {trade} size={26} shadow={false} /></i>{/key}{/if}{value || label}</span>
-		<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-	</button>
-	<div class="panel" id={uid} style="left:{shift}px" inert={!open}>
-		<div class="top" style="padding-left:{20 - shift}px"><span>{label}</span>
-			<button type="button" class="x" aria-label="Zavřít" onclick={() => close()}>
-				<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-			</button>
-		</div>
-		<div class="in">{@render children(() => close())}</div>
+	<div class="box" bind:this={box} style:view-transition-name={name || null}>
+		<button bind:this={head} class="head" type="button" aria-expanded={open} aria-controls={uid} onclick={() => (open ? close() : show())}>
+			<span class="v">
+				{#if trade}{#key trade}<i><Tool {trade} size={26} shadow={false} /></i>{/key}{/if}
+				{#if short && !value}<span class="full">{label}</span><span class="short">{short}</span>{:else}{value || label}{/if}
+			</span>
+			<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+		</button>
+		<div class="body" id={uid} hidden={!live} inert={!open} style:width="{inner}px">{@render children(() => close())}</div>
 	</div>
 </div>
 
 <style>
 	.morph { position: relative; display: inline-block; --bg: var(--tint); --fg: var(--ink); }
-	.morph.white { --bg: #fff; --fg: var(--accent); }
-	.morph.blue { --bg: var(--accent); --fg: #fff; }
-	.morph.open { z-index: 20; filter: drop-shadow(0 14px 34px var(--shade)); }
-	.pill {
-		display: flex; align-items: center; justify-content: space-between; gap: 14px;
-		min-height: 48px; padding: 0 18px 0 20px; border-radius: 99px;
-		background: var(--bg); color: var(--fg); font-weight: 600; white-space: nowrap;
+	.fill { display: block; width: 100%; }
+	.blue, .set { --bg: var(--accent); --fg: #fff; }
+	.fill.sky.set { --bg: var(--tint-2); --fg: var(--ink); }
+	.live { z-index: 20; }
+	.box {
+		background: var(--bg); color: var(--fg); border-radius: var(--r-b); overflow: hidden;
+		transition: background-color 0.35s, color 0.25s, box-shadow 0.45s, border-radius 0.45s;
 	}
+	.live .box { position: absolute; top: 0; }
+	.open .box { border-radius: var(--r-l); box-shadow: 0 18px 50px var(--shade); }
+	.morph:not(.open) .box:hover { background: color-mix(in srgb, var(--bg) 88%, var(--ink)); }
+	.box:has(> .head:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+	.head { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; height: 52px; padding: 0 18px; font-weight: 600; white-space: nowrap; outline: 0; }
 	.v { display: flex; align-items: center; gap: 10px; }
 	.v i { animation: drop 0.5s var(--spring); }
 	@keyframes drop { from { transform: translateY(-26px) rotate(-14deg); opacity: 0; } }
-	.sky .pill.set { background: var(--accent); color: #fff; }
-	.pill svg { transition: transform 0.4s var(--ease); }
-	.pill:hover svg { transform: rotate(90deg); }
-	.panel {
-		position: absolute; top: 0; width: min(max(var(--pw), var(--w)), calc(100vw - 24px));
-		background: var(--bg); color: var(--fg); border-radius: 28px; visibility: hidden;
-		clip-path: inset(0 calc(100% - var(--w) - var(--x)) calc(100% - var(--h)) var(--x) round 24px);
-		transition: clip-path 0.42s var(--ease), visibility 0s 0.42s;
-	}
-	.open .panel { visibility: visible; clip-path: inset(0 0 0 0 round 28px); transition: clip-path 0.5s var(--ease), visibility 0s; }
-	.top { display: flex; align-items: center; justify-content: space-between; height: 48px; padding-right: 8px; font-weight: 600; }
-	.x { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
-	.x:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
-	.in { padding: 6px 14px 16px; opacity: 0; transform: translateY(10px); transition: opacity 0.2s, transform 0.5s var(--ease); }
-	.open .in { opacity: 1; transform: none; transition-delay: 0.08s; }
+	.head svg { flex: none; transition: transform 0.48s var(--ease); }
+	.open .head svg { transform: rotate(135deg) scale(1.15); }
+	.body { padding: 2px 12px 14px; opacity: 0; transform: translateY(-8px); transition: opacity 0.18s, transform 0.45s var(--ease); }
+	.open .body { opacity: 1; transform: none; transition-duration: 0.3s, 0.5s; transition-delay: 0.07s; }
+	@starting-style { .open .body { opacity: 0; transform: translateY(-8px); } }
+	.short { display: none; }
+	@media (max-width: 720px) { .full { display: none; } .short { display: inline; } .tight .head { height: 46px; padding: 0 13px; gap: 8px; } }
 </style>

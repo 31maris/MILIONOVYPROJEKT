@@ -20,7 +20,7 @@
 		return store.all
 			.filter((l) => l.place !== city && cities.some((c) => c.name === l.place))
 			.sort((a, b) => far(a.place) - far(b.place))
-			.slice(0, Math.max(0, 4 - here.length));
+			.slice(0, Math.max(0, 3 - here.length));
 	});
 
 	function showAll() {
@@ -39,15 +39,15 @@
 <section class="wrap" id="mapa" aria-labelledby="mh">
 	<div class="cols">
 		<div>
-			<h2 id="mh">Co se děje u tebe</h2>
-			<p class="sub">Vyber město a uvidíš, kdo tam zrovna hledá a kdo se nabízí.</p>
+			<h2 id="mh">Práce ve tvém okolí</h2>
+			<p class="sub">Klikni na oblast. Číslo říká, kolik je tam nabídek.</p>
 			<div class="m"><CzMap value={city} {counts} onpick={(c) => (city = c)} /></div>
 		</div>
 		<div class="list">
 			{#key city}
 				<div in:fly={{ y: 18, duration: 380 }}>
 					<p class="top"><strong>{city}</strong><span>{count(here.length)}</span></p>
-					{#if here.length}<ul>{#each here.slice(0, 4) as l (l.id)}{@render row(l, '')}{/each}</ul>
+					{#if here.length}<ul>{#each here.slice(0, 3) as l (l.id)}{@render row(l, '')}{/each}</ul>
 					{:else}<p class="none">Tady zatím nikdo není. Buď první.</p>{/if}
 					{#if near.length}
 						<p class="by">Nejblíž odtud</p>
@@ -65,14 +65,14 @@
 	section { padding-top: clamp(72px, 8vw, 112px); }
 	.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px clamp(24px, 4vw, 56px); align-items: center; }
 	.m { margin: 24px 0 20px; }
-	.list { min-height: 440px; padding: 22px; border-radius: var(--r-l); border: 1.5px solid var(--line); }
+	.list { min-height: 430px; padding: 22px; border-radius: var(--r-l); border: 1.5px solid var(--line); }
 	.top { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px 12px; color: var(--muted); }
 	.top strong { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 	li { position: relative; display: flex; align-items: center; gap: 14px; padding: 9px 6px; border-radius: var(--r-s); transition: background-color 0.2s; }
 	li:hover { background: var(--tint); }
 	a:not(.btn) { font-weight: 650; text-decoration: none; line-height: 1.3; display: block; }
 	a:not(.btn)::after { content: ''; position: absolute; inset: 0; }
-	li p { color: var(--muted); font-size: 0.94rem; }
+	li p { color: var(--muted); }
 	.list .btn { width: 100%; margin-top: 14px; }
 	.none { padding: 6px; }
 	.by { padding: 14px 6px 4px; font-weight: 650; }

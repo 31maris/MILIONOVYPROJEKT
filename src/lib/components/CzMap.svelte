@@ -1,42 +1,47 @@
 <script lang="ts">
 	import { onColor } from '../data';
-	import { H, W, cities } from '../geo';
+	import { H, W, cities, outline } from '../geo';
 	let { value, counts, onpick }: { value: string; counts?: Record<string, number>; onpick?: (name: string) => void } = $props();
+	const uid = $props.id();
 	const me = $derived(cities.find((c) => c.name === value));
 </script>
 
-<div class="map">
-	<svg viewBox="-4 -4 {W + 8} {H + 8}" aria-hidden="true">
-		{#each cities as c (c.name)}<path class={{ on: value === c.name }} d={c.dots} stroke={c.color} />{/each}
+<div class={['map', onpick && 'live']}>
+	<svg viewBox="0 0 {W} {H}" aria-hidden="true">
+		<clipPath id="{uid}c"><path d={outline} /></clipPath>
+		<g clip-path="url(#{uid}c)">
+			{#each cities as c (c.name)}
+				<!-- Klik do plochy je jen pohodlnější cesta pro myš, klávesnice má tlačítka níž. -->
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<path class={{ on: value === c.name }} style="--c:{c.color}" d={c.area} onclick={() => onpick?.(c.name)} />
+			{/each}
+		</g>
 	</svg>
 	{#if onpick}
 		{#each cities as c (c.name)}
-			<button type="button" style="left:{c.left}%;top:{c.top}%;--c:{c.color};--on:{onColor(c.color)}" aria-pressed={value === c.name} onclick={() => onpick(c.name)}>
-				<b>{counts?.[c.name] ?? 0}</b><span class={{ up: c.name === "Olomouc" }}>{c.name}</span>
+			<button type="button" style="left:{c.left}%;top:{c.top}%;--on:{onColor(c.color)}" aria-pressed={value === c.name} onclick={() => onpick(c.name)}>
+				{c.name} <b>{counts?.[c.name] ?? 0}</b>
 			</button>
 		{/each}
 	{:else if me}
-		<i style="left:{me.left}%;top:{me.top}%;--c:{me.color}"></i>
+		<i style="left:{me.x}%;top:{me.y}%"></i>
 	{/if}
 </div>
 
 <style>
 	.map { position: relative; }
 	svg { display: block; width: 100%; height: auto; }
-	path { fill: none; stroke-width: 4.8; stroke-linecap: round; opacity: 0.68; transition: opacity 0.35s, stroke-width 0.45s var(--ease); }
-	path.on { opacity: 1; stroke-width: 6; }
-	button { position: absolute; width: 44px; height: 44px; margin: -22px; display: grid; place-items: center; }
-	b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid var(--c); color: var(--ink); font-size: 0.95rem; font-weight: 700; transition: transform 0.4s var(--spring), background-color 0.2s, color 0.2s, border-radius 0.4s var(--ease); }
-	button:hover b { transform: scale(1.12); }
-	button[aria-pressed='true'] b { background: var(--c); color: var(--on); transform: scale(1.3); border-radius: 11px; }
-	span { position: absolute; top: 100%; margin-top: 1px; padding: 0 6px; border-radius: 6px; background: #fff; font-size: 0.86rem; font-weight: 600; white-space: nowrap; }
-	button[aria-pressed='true'] span { margin-top: 5px; }
-	.up, button[aria-pressed='true'] .up { top: auto; bottom: 100%; margin: 0 0 3px; }
-	i { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: var(--c); border: 4px solid #fff; outline: 3px solid var(--c); }
+	path { fill: var(--tint); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; transition: fill 0.35s; }
+	.live path { fill: color-mix(in srgb, var(--c) 27%, #fff); cursor: pointer; }
+	.live path:hover { fill: color-mix(in srgb, var(--c) 48%, #fff); }
+	.map path.on { fill: var(--c); }
+	button { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 6px; border-radius: var(--r-s); color: #10182c; font-weight: 650; white-space: nowrap; transition: color 0.25s; }
+	button:hover { text-decoration: underline; text-underline-offset: 4px; }
+	b { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 99px; background: #fff; color: #10182c; font-size: 0.88rem; font-weight: 700; }
+	button[aria-pressed='true'] { color: var(--on); }
+	i { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #fff; border: 4px solid #10182c; }
 	@media (max-width: 560px) {
-		b { width: 28px; height: 28px; font-size: 0.85rem; }
-		span { font-size: 0.72rem; margin-top: -5px; padding: 0 3px; }
-		button[aria-pressed='true'] span { margin-top: 0; }
-		.up, button[aria-pressed='true'] .up { margin: 0 0 -5px; }
+		button { flex-direction: column; font-size: 0.78rem; line-height: 1.1; gap: 2px; padding: 0 2px; min-height: 40px; justify-content: center; letter-spacing: -0.015em; }
+		b { min-width: 18px; height: 18px; font-size: 0.72rem; }
 	}
 </style>

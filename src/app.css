@@ -22,8 +22,11 @@
 	--tint: #e6eeff;
 	--tint-2: #cbdcff;
 	--ink: #071642;
-	--muted: #4b5b88;
-	--line: #d8e3fb;
+	--muted: #44527a;
+	--line: #d5dff3;
+	--wash: #f6f9ff;
+	--deep: #071642;
+	--good: #0b7a4b;
 	--soft: #8fb2ff;
 	--soft-2: #a9c5ff;
 	--well: rgb(0 20 100 / 0.26);
@@ -33,9 +36,11 @@
 	--wall-dot: #0039d2;
 	--wall-shadow: #0034c0;
 	--white: #fff;
-	--r-l: 24px;
-	--r-m: 18px;
-	--r-s: 14px;
+	--r-l: 18px;
+	--r-m: 14px;
+	--r-s: 9px;
+	/* Tlačítka */
+	--r-b: 12px;
 	--gut: clamp(16px, 3.4vw, 40px);
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--spring: linear(0, 0.32 11%, 0.74 23%, 0.97 34%, 1.045 44%, 1.04 54%, 1.008 70%, 0.998 82%, 1);
@@ -47,8 +52,10 @@
 	--tint: #f0f0f1;
 	--tint-2: #dcdcde;
 	--ink: #0b0b0c;
-	--muted: #5b5b60;
+	--muted: #55555a;
 	--line: #dededf;
+	--wash: #f8f8f8;
+	--deep: #0d0d0e;
 	--soft: #a3a3a8;
 	--soft-2: #a9a9ae;
 	--well: rgb(255 255 255 / 0.1);
@@ -64,14 +71,14 @@ main { overflow-x: clip; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
 body {
 	font-family: 'Mona Sans', 'Segoe UI', system-ui, sans-serif;
-	font-size: 1rem;
-	line-height: 1.5;
+	font-size: 1.0625rem;
+	line-height: 1.55;
 	color: var(--ink);
 	background: var(--white);
 	-webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 { font-stretch: 106%; font-weight: 700; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
-h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+h1, h2, h3 { font-stretch: 102%; font-weight: 680; line-height: 1.14; letter-spacing: -0.022em; text-wrap: balance; }
+h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
 p { text-wrap: pretty; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -85,11 +92,11 @@ ul { list-style: none; padding: 0; }
 
 .btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-	min-height: 48px; padding: 0 22px; border-radius: 99px;
+	min-height: 52px; padding: 0 24px; border-radius: var(--r-b);
 	background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap;
-	transition: background-color 0.2s, border-radius 0.45s var(--ease), transform 0.2s;
+	transition: background-color 0.2s, transform 0.2s;
 }
-.btn:hover { background: var(--accent-deep); border-radius: 16px; }
+.btn:hover { background: var(--accent-deep); }
 .btn:active { transform: scale(0.97); }
 .btn.light { background: #fff; color: var(--accent); }
 .btn.light:hover { background: var(--tint); }
@@ -97,9 +104,9 @@ ul { list-style: none; padding: 0; }
 .btn.soft:hover { background: var(--tint-2); }
 
 .field { display: grid; gap: 8px; }
-.field > span { font-weight: 600; font-size: 0.95rem; }
+.field > span { font-weight: 600; font-size: 1rem; }
 .field input, .field select, .field textarea {
-	width: 100%; min-height: 50px; padding: 11px 16px; border-radius: var(--r-s);
+	width: 100%; min-height: 54px; padding: 12px 16px; border-radius: var(--r-s);
 	border: 2px solid transparent; background: var(--tint); transition: border-color 0.2s, background-color 0.2s;
 }
 .field textarea { min-height: 120px; resize: vertical; }
@@ -110,12 +117,13 @@ ul { list-style: none; padding: 0; }
 .band { background: var(--tint); padding-block: clamp(56px, 6vw, 88px); margin-top: clamp(72px, 8vw, 112px); }
 .sub { margin-top: 10px; color: var(--muted); max-width: 56ch; }
 
-/* Přechody mezi stránkami: karta se přelije do detailu, tlačítko do formuláře. */
+/* Přechody mezi stránkami: značka se přesune do detailu, panel z hlavičky do formuláře. */
 ::view-transition-group(*) { animation-duration: 0.52s; animation-timing-function: var(--ease); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
 ::view-transition-old(piece), ::view-transition-new(piece),
 ::view-transition-old(add), ::view-transition-new(add) { height: 100%; width: 100%; object-fit: cover; object-position: top left; overflow: clip; }
-::view-transition-group(piece), ::view-transition-group(add) { overflow: clip; border-radius: var(--r-l); z-index: 2; }
+::view-transition-group(add) { overflow: clip; border-radius: var(--r-l); }
+::view-transition-group(piece), ::view-transition-group(add) { z-index: 2; }
 
 /* Přepnutí barev: nový vzhled se rozlije v kruhu od přepínače. */
 :root.theming * { view-transition-name: none !important; }
