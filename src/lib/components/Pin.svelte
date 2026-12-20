@@ -3,10 +3,11 @@
 	import Logo from './Logo.svelte';
 	/* Štítek na mapě. Text je vždycky tmavý na bílé, takže se čte nad čímkoliv. */
 	let { name, list, kind, small = false, onclick }: { small?: boolean; name: string; list: Listing[]; kind: 'kraj' | 'mesto'; onclick: () => void } = $props();
+	const pulse = $derived(list.some((l) => l.pulse));
 	const top = $derived(list.some((l) => l.boosted));
 </script>
 
-<button type="button" class={[kind, { top, small }]} onclick={(e) => { e.stopPropagation(); onclick(); }} aria-label="{name}, počet nabídek: {list.length}">
+<button type="button" class={[kind, { top, small, pulse }]} onclick={(e) => { e.stopPropagation(); onclick(); }} aria-label="{name}, počet nabídek: {list.length}">
 	{#if kind === 'mesto'}<span class="logos">{#each list.slice(0, small ? 1 : 3) as l (l.id)}<Logo item={l} size={26} />{/each}</span>{/if}
 	<span class="name">{name}</span>
 	{#if kind === 'kraj' || list.length > 1}<b>{list.length}</b>{/if}
@@ -22,6 +23,8 @@
 	.logos { display: flex; }
 	.logos :global(.logo + .logo) { margin-left: -9px; }
 	.logos :global(.logo) { box-shadow: 0 0 0 2px #fff; }
+	.mesto.pulse::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--accent); animation: wave 1.9s ease-out infinite; }
+	@keyframes wave { from { opacity: 0.55; transform: none; } to { opacity: 0; transform: scale(1.35, 1.9); } }
 	.small { padding: 3px; gap: 4px; min-height: 32px; }
 	.small .name { display: none; }
 	.small b { padding-right: 4px; }

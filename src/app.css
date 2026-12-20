@@ -111,6 +111,13 @@ ul { list-style: none; padding: 0; }
 .field :is(input, select, textarea):focus { outline: 0; border-color: var(--accent); background: #fff; }
 .field ::placeholder { color: var(--muted); opacity: 1; }
 
+.range { appearance: none; width: 100%; height: 32px; background: none; cursor: pointer; border-radius: 99px; --f: var(--fill, var(--accent)); --t: var(--track, #fff); --k: var(--knob, var(--accent)); --m: var(--rim, #fff); }
+.range::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--f) var(--p), var(--t) var(--p)); }
+.range::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--f) var(--p), var(--t) var(--p)); }
+.range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--k); border: 5px solid var(--m); transition: transform 0.2s; }
+.range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--k); border: 5px solid var(--m); }
+.range:active::-webkit-slider-thumb { transform: scale(1.2); }
+
 /* Pás s podkladem přes celou šířku */
 .band { background: var(--tint); padding-block: clamp(56px, 6vw, 88px); margin-top: clamp(72px, 8vw, 112px); }
 .sub { margin-top: 10px; color: var(--muted); max-width: 56ch; }

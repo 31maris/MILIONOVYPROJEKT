@@ -16,7 +16,7 @@
 {#snippet slider(label: string, out: string, min: number, max: number, step: number, get: () => number, set: (n: number) => void)}
 	<label>
 		<span>{label}<output>{out}</output></span>
-		<input type="range" {min} {max} {step} bind:value={get, set} style="--p:{((get() - min) / (max - min)) * 100}%" />
+		<input class="range" type="range" {min} {max} {step} bind:value={get, set} style="--p:{((get() - min) / (max - min)) * 100}%" />
 	</label>
 {/snippet}
 
@@ -52,12 +52,6 @@
 	label { display: grid; gap: 6px; font-weight: 600; }
 	label span { display: flex; justify-content: space-between; }
 	output { color: var(--accent); font-weight: 700; }
-	input { appearance: none; width: 100%; height: 32px; background: none; cursor: pointer; border-radius: 99px; }
-	input::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--accent) var(--p), #fff var(--p)); }
-	input::-moz-range-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--accent) var(--p), #fff var(--p)); }
-	input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 5px solid #fff; transition: transform 0.2s; }
-	input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 5px solid #fff; }
-	input:active::-webkit-slider-thumb { transform: scale(1.2); }
 	/* Účtenka s vykousnutým okrajem */
 	.slip { padding: 30px 28px 36px; background: #fff; border-radius: var(--r-m) var(--r-m) 0 0; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%; }
 	.h { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }

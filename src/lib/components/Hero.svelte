@@ -30,7 +30,7 @@
 <section class="wrap hero" aria-labelledby="h">
 	<div class="lead">
 		<h1 id="h">Práce hledá ruce. <span>Ruce hledají práci.</span></h1>
-		<p>Řemesla, stavby, sklady, zahrady i brigády. Tady se potkají firmy, projekty a lidé, kteří to umějí udělat.</p>
+		<p>Řemesla, stavby, autoservisy, nehtové salony i brigády. Tady se potkají firmy, projekty a lidé, kteří to umějí udělat.</p>
 
 		<form onsubmit={show}>
 			<div class="seg" data-on={kind} role="group" aria-label="Co hledáš">
@@ -57,10 +57,11 @@
 	<div class="wall on-blue" role="group" aria-label="Vyber obor podle nářadí">
 		{#each trades as t (t)}
 			<button type="button" class={['lifts', { taken: trade === t }]} aria-pressed={trade === t} onclick={() => (trade = trade === t ? '' : t)}>
-				<Tool trade={t} size={74} />
+				<Tool trade={t} size={68} />
 				<span>{t}</span>
 			</button>
 		{/each}
+		<a href="#nabidky" onclick={() => filters.reset()}><strong>{store.all.length}</strong>nabídek, ukázat všechny</a>
 	</div>
 </section>
 
@@ -85,8 +86,12 @@
 		background: radial-gradient(circle, var(--wall-dot) 2px, transparent 2.5px) 0 0 / 26px 26px var(--accent);
 		--ts: var(--wall-shadow);
 	}
-	.wall button { display: grid; justify-items: center; align-content: start; gap: 12px; padding: 20px 4px 14px; border-radius: var(--r-m); font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; transition: background-color 0.25s; }
+	.wall button { display: grid; justify-items: center; align-content: start; gap: 12px; padding: 16px 4px 12px; border-radius: var(--r-m); font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center; transition: background-color 0.25s; }
 	.wall button:hover, .wall button[aria-pressed='true'] { background: var(--well); }
+
+	.wall a { grid-column: span 2; display: grid; align-content: center; margin: 8px; padding: 12px 18px; border-radius: var(--r-m); background: #fff; color: var(--ink); font-weight: 600; line-height: 1.25; text-decoration: none; transition: background-color 0.2s; }
+	.wall a:hover { background: var(--tint); }
+	.wall strong { display: block; color: var(--accent); font-size: 2rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; }
 
 	@media (max-width: 900px) {
 		.hero { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }

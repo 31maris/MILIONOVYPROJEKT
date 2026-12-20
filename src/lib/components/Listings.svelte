@@ -15,7 +15,7 @@
 	];
 	const shown = $derived(store.all.filter((l) => match(l, f) && (!f.saved || store.saved.includes(l.id))));
 	let all = $state(false);
-	const tops = $derived(shown.filter((l) => l.boosted));
+	const tops = $derived(shown.filter((l) => l.boosted).sort((a, b) => (b.power ?? 0) - (a.power ?? 0)));
 	const rest = $derived(shown.filter((l) => !l.boosted));
 	const cut = $derived(all ? rest : rest.slice(0, 8));
 	const active = $derived(!!(f.trade || f.place || f.form || f.query || f.saved || f.kind !== 'vse'));
@@ -47,6 +47,7 @@
 		<Morph label="Typ práce" value={f.form} width={340}>
 			{#snippet children(close)}<Choices options={forms} any="Jakýkoliv" bind:value={f.form} done={close} />{/snippet}
 		</Morph>
+		{#if store.saved.length}<button class="saved" type="button" aria-pressed={f.saved} onclick={() => (f.saved = !f.saved)}>Uložené {store.saved.length}</button>{/if}
 		{#if active}<button class="clear" type="button" onclick={() => f.reset()}>Zrušit filtry</button>{/if}
 		<p class="n" aria-live="polite">{count(shown.length)}</p>
 	</div>
@@ -90,6 +91,8 @@
 	.seg button { position: relative; min-height: 44px; padding: 0 18px; font-weight: 600; border-radius: var(--r-s); transition: color 0.25s; }
 	.seg button[aria-pressed='true'] { color: #fff; }
 	.seg i { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 4); border-radius: var(--r-s); background: var(--accent); transform: translateX(calc(var(--i) * 100%)); transition: transform 0.5s var(--ease); }
+	.saved { min-height: 52px; padding: 0 18px; border-radius: var(--r-b); background: var(--tint); font-weight: 600; }
+	.saved[aria-pressed='true'] { background: var(--accent); color: #fff; }
 	.clear { min-height: 44px; padding: 0 10px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
 	.n { margin-left: auto; color: var(--muted); }
 	.tops { margin-bottom: 18px; border: 2px solid var(--accent); border-radius: var(--r-l); overflow: hidden; }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
+	import { bolts } from '#lib/bolts.ts';
 	import Job from '#lib/components/Job.svelte';
 	import Tool from '#lib/components/Tool.svelte';
 	import { colors, forms, kinds, onColor, trades, type Kind, type Listing } from '#lib/data.ts';
@@ -8,6 +9,12 @@
 	import { regionName, regions, towns } from '#lib/towns.ts';
 
 	let d = $state({ kind: 'firma' as Kind, title: '', who: '', trade: 'Stavba', place: 'Praha', form: forms[0], pay: '', start: '', text: '', color: colors[0], boosted: false, at: undefined as [number, number] | undefined, region: undefined as string | undefined });
+	/** Topování rovnou při přidání. Jinou sílu a délku jde nastavit potom v detailu. */
+	const TOP = { days: 7, power: 10 };
+	const broke = $derived(store.balance < TOP.days * TOP.power);
+	$effect(() => {
+		if (store.ready && broke) d.boosted = false;
+	});
 	/** Obec vybraná na mapě, která není v seznamu měst. */
 	let extra = $state('');
 	const ph = $derived(
@@ -48,7 +55,8 @@
 	function submit(e: SubmitEvent) {
 		e.preventDefault();
 		const id = `moje-${Date.now().toString(36)}`;
-		store.add({ ...$state.snapshot(d), id, pay: d.pay || 'Dohodou', start: d.start || 'Dohodou', points: [] });
+		store.add({ ...$state.snapshot(d), boosted: false, id, pay: d.pay || 'Dohodou', start: d.start || 'Dohodou', points: [] });
+		if (d.boosted) store.boost(id, TOP.days, TOP.power);
 		goto(`/nabidka/${id}`);
 	}
 </script>
@@ -104,7 +112,7 @@
 				<legend>Viditelnost</legend>
 				<div class="boost">
 					<label><input type="radio" name="top" value={false} bind:group={d.boosted} /><strong>Základní</strong><span>Zdarma. Nabídka je ve výpisu a na mapě.</span></label>
-					<label><input type="radio" name="top" value={true} bind:group={d.boosted} /><strong>Topovaná</strong><span>Nahoře ve výpisu a zvýrazněná na mapě. Cenu připravujeme, v prototypu je na zkoušku zdarma.</span></label>
+					<label><input type="radio" name="top" value={true} disabled={broke} bind:group={d.boosted} /><strong>Topovaná za {bolts(TOP.days * TOP.power)}</strong><span>{broke ? `Máš jen ${bolts(store.balance)}. Doplníš je v peněžence.` : 'Týden nahoře ve výpisu a zvýrazněná na mapě.'}</span></label>
 				</div>
 			</fieldset>
 			<div class="full end">
@@ -132,8 +140,8 @@
 	.full { grid-column: 1 / -1; }
 	fieldset { border: 0; padding: 0; min-width: 0; }
 	legend { padding: 0 0 8px; font-weight: 600; font-size: 1rem; }
-	.tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--tint); font-size: 0.9rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+	.tools { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+	.tools label { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 4px 10px; border-radius: var(--r-s); background: var(--tint); font-size: 0.85rem; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
 	.tools label:hover { background: var(--tint-2); }
 	.tools label:has(:checked) { background: var(--accent); color: #fff; }
 	.tools label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }

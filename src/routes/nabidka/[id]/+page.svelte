@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Booster from '#lib/components/Booster.svelte';
 	import Crew from '#lib/components/Crew.svelte';
 	import CzMap from '#lib/components/CzMap.svelte';
 	import Job from '#lib/components/Job.svelte';
@@ -88,8 +89,7 @@
 				</dl>
 				<div class="cta">
 					{#if own}
-						<button class="btn" type="button" onclick={() => store.boost(params.id)}>{item.boosted ? 'Zrušit topování' : 'Topovat nabídku'}</button>
-						<p class="hint">{item.boosted ? 'Nabídka je nahoře ve výpisu i zvýrazněná na mapě.' : 'Posune nabídku nahoru. V prototypu na zkoušku zdarma.'}</p>
+						<Booster {item} />
 						<button class="btn soft" type="button" onclick={remove}>Smazat nabídku</button>
 					{:else}
 						<Morph label={kinds[item.kind].contact} tone="blue" width={320} fill>
@@ -155,10 +155,9 @@
 	dl div { display: flex; justify-content: space-between; gap: 20px; }
 	dt { color: var(--muted); }
 	dd { margin: 0; font-weight: 600; text-align: right; }
-	.cta .btn { width: 100%; }
+	.cta :global(.btn) { width: 100%; }
 	form { display: grid; gap: 14px; padding: 2px 4px 4px; }
 	form .field :is(input, textarea) { background: #fff; color: var(--ink); }
-	.hint { padding: 8px 6px 16px; color: var(--muted); line-height: 1.4; }
 	.ok { padding: 4px 8px 10px; }
 	section { padding: 72px 0 40px; }
 	.rows { margin-top: 22px; border: 1.5px solid var(--line); border-radius: var(--r-l); overflow: hidden; }

@@ -5,6 +5,7 @@
 	import { flushSync, onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import Bolt from '#lib/components/Bolt.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
 	import { kinds, places, trades } from '#lib/data.ts';
@@ -57,7 +58,8 @@
 		<a class="link how" href="/#projekty">Projekty</a>
 		<a class="link how" href="/#mapa">Mapa</a>
 		<a class="link how" href="/#jak">Jak to funguje</a>
-		<a class="link" href="/#nabidky" onclick={() => show({ saved: true })}>Uložené{#if store.saved.length}&nbsp;<b>{store.saved.length}</b>{/if}</a>
+		<a class="link saved" href="/#nabidky" onclick={() => show({ saved: true })}>Uložené{#if store.saved.length}&nbsp;<b>{store.saved.length}</b>{/if}</a>
+		<a class="bolts" href="/sroubky" aria-label="Šroubky: {store.balance}"><Bolt size={24} turn={store.balance * 6} />{store.balance}</a>
 		<ThemeSwitch />
 		{#if !adding}
 			<Morph label="Přidat nabídku" short="Přidat" tone="blue" width={340} name="add" right>
@@ -80,7 +82,7 @@
 		<div class="links">
 			<nav aria-label="Obory"><h2>Obory</h2><ul class="two">{#each trades as t (t)}<li><a href="/#nabidky" onclick={() => show({ trade: t })}>{t}</a></li>{/each}</ul></nav>
 			<nav aria-label="Města"><h2>Města</h2><ul class="two">{#each places.slice(0, -1) as p (p)}<li><a href="/#nabidky" onclick={() => show({ place: p })}>{p}</a></li>{/each}</ul></nav>
-			<nav aria-label="Spojka"><h2>Spojka</h2><ul><li><a href="/#projekty">Projekty</a></li><li><a href="/#mapa">Mapa</a></li><li><a href="/#jak">Jak to funguje</a></li><li><a href="/#nabidky" onclick={() => show({ saved: true })}>Uložené</a></li></ul></nav>
+			<nav aria-label="Spojka"><h2>Spojka</h2><ul><li><a href="/#projekty">Projekty</a></li><li><a href="/#mapa">Mapa</a></li><li><a href="/#jak">Jak to funguje</a></li><li><a href="/sroubky">Šroubky</a></li><li><a href="/#nabidky" onclick={() => show({ saved: true })}>Uložené</a></li></ul></nav>
 		</div>
 		<p class="end"><span>Spojka. Fyzická práce a lidé, kteří ji umějí.</span><span>Prototyp s ukázkovými nabídkami.</span></p>
 	</div>
@@ -99,6 +101,8 @@
 	.link { text-decoration: none; font-weight: 550; padding: 12px 0; }
 	.link:hover { color: var(--accent); }
 	.link b { color: var(--accent); }
+	.bolts { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; text-decoration: none; }
+	.bolts:hover { color: var(--accent); }
 	.kinds { display: grid; gap: 6px; }
 	.kinds a { display: block; padding: 12px 16px; border-radius: var(--r-s); background: var(--well); line-height: 1.4; text-decoration: none; transition: background-color 0.2s; }
 	.kinds a:hover { background: var(--well-2); }
@@ -116,13 +120,14 @@
 	.links a, .end span { background: var(--accent); }
 	.links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 	.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 44px; font-size: 1rem; }
-	@media (max-width: 1020px) { .how { display: none; } }
+	@media (max-width: 1140px) { .how { display: none; } }
 	@media (max-width: 720px) {
 		.links { grid-template-columns: minmax(0, 1fr); }
 		header { min-height: 72px; }
 		header { gap: 10px; }
 		header nav { gap: 9px; }
 		.logo { font-size: 1.1rem; gap: 7px; }
-		.link { font-size: 0.95rem; }
+		.saved { display: none; }
+		.bolts { gap: 5px; }
 	}
 </style>

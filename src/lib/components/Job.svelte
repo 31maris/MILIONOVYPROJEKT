@@ -8,11 +8,11 @@
 	const saved = $derived(store.saved.includes(item.id));
 </script>
 
-<article class={{ boosted: item.boosted }}>
+<article class={{ boosted: item.boosted, frame: item.frame }} style:--c={item.color}>
 	<div class="job">
 		<span class="mark" style:view-transition-name={morph.id === item.id ? 'piece' : null}><Logo {item} size={60} /></span>
 		<div class="what">
-			<h3><a href="/nabidka/{item.id}">{item.title}</a></h3>
+			<h3><a href="/nabidka/{item.id}">{item.title}</a>{#if item.rush}<em>Spěchá</em>{/if}</h3>
 			<p>{kinds[item.kind].verb}: {item.who}{#if item.verified}<span class="ok"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.4 3.4L12 3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>Ověřené IČO</span>{/if}</p>
 		</div>
 		<p class="where"><strong>{item.place}</strong>{item.form}</p>
@@ -44,6 +44,9 @@
 	button:hover { background: var(--tint); }
 	.boosted { background: color-mix(in srgb, var(--tint) 55%, #fff); }
 	.boosted:hover { background: var(--tint); }
+	.frame { background: color-mix(in srgb, var(--c) 13%, #fff); box-shadow: inset 5px 0 0 var(--c); }
+	.frame:hover { background: color-mix(in srgb, var(--c) 20%, #fff); }
+	em { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: 7px; background: #ffc62b; color: #2a2110; font-size: 0.85rem; font-style: normal; font-weight: 700; letter-spacing: 0; vertical-align: 2px; }
 	@container (max-width: 860px) {
 		.job { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; padding: 18px 16px; }
 		.where { grid-column: 2; }

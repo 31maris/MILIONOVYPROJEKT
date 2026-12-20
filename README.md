@@ -18,7 +18,7 @@ Kontrola typů: `npm run check`. Ostrá verze: `npm run build`, výstup je ve sl
 - `src/lib/data.ts`: druhy nabídek, obory, místa a ukázkové nabídky
 - `src/lib/store.svelte.ts`: filtry, ukládání, vyhledávání
 - `src/lib/components/Hero.svelte`: úvod s hledáním a stěnou s nářadím
-- `src/lib/components/Tool.svelte`: dvanáct kreslených nářadí, jedno pro každý obor
+- `src/lib/components/Tool.svelte`: čtrnáct kreslených nářadí, jedno pro každý obor
 - `src/lib/components/Job.svelte`: řádek výpisu (kdo, co, kde, za kolik)
 - `src/lib/components/Morph.svelte`: tlačítko, které samo vyroste v panel
 - `src/lib/components/Projects.svelte` a `Scene.svelte`: projekty a nákres, kde chybí práce chybějících lidí
@@ -29,6 +29,9 @@ Kontrola typů: `npm run check`. Ostrá verze: `npm run build`, výstup je ve sl
 - `static/mapa`: hranice krajů a obcí (TopoJSON), obce se stahují až po přiblížení
 - `src/lib/components/Week.svelte`: výběr dne a kdo má čas
 - `src/lib/components/Calc.svelte`: kalkulačka zakázky
+- `src/lib/bolts.ts`: šroubky (kredity), ceny balíčků a doplňků; zůstatek drží `store.svelte.ts` v prohlížeči
+- `src/routes/sroubky`: peněženka, `Booster.svelte`: topování vlastní nabídky
+- `src/lib/components/Climb.svelte` a `Faq.svelte`: ceník s ukázkou pořadí a otázky na skládacím metru
 - `src/lib/components/ThemeSwitch.svelte`: přepínač modrého a černobílého vzhledu
 - `src/app.css`: barvy obou vzhledů, písmo, tlačítka, přechody mezi stránkami
 - `docs/RESEARCH.md`: jak fungují podobné služby a co z toho plyne

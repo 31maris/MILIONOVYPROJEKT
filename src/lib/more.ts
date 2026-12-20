@@ -386,5 +386,124 @@ export const more: Listing[] = [
 		form: 'Hlavní poměr', pay: '37 000 Kč', start: 'Od února',
 		text: 'Výroba betonových dílů, práce v hale.',
 		points: ['Dvě směny', 'Příspěvek na oběd']
+	},
+	{
+		id: 'nehtova-designerka-do-zavedeneho-brno', kind: 'firma', color: '#d6336c', mark: 'lak', verified: true, boosted: true, power: 12, frame: true,
+		title: 'Nehtová designérka do zavedeného salonu', who: 'Studio Lakmus', trade: 'Nehty', place: 'Brno',
+		form: 'Hlavní poměr', pay: '32 000 Kč a podíl z tržby', start: 'Od ledna',
+		text: 'Salon v centru Brna se stálou klientelou. Gel, akryl i manikúra, materiál kupujeme my.',
+		points: ['Vlastní stůl a lampa', 'Objednávky řeší recepce']
+	},
+	{
+		id: 'gelove-nehty-volne-terminy-praha', kind: 'clovek', color: '#f6b8cf', mark: 'lak', verified: true, pulse: true,
+		title: 'Gelové nehty, volné termíny tento týden', who: 'Studio Mandle', trade: 'Nehty', place: 'Praha',
+		form: 'Zakázka na IČO', pay: 'od 650 Kč', start: 'Út až So',
+		text: 'Gelové nehty, doplnění i zdobení. Malý salon na Vinohradech, objednáš se na přesný čas.',
+		points: ['Sterilizované nástroje', 'Platba kartou']
+	},
+	{
+		id: 'manikura-u-tebe-doma-ostrava', kind: 'clovek', color: '#e3c8f5',
+		title: 'Manikúra u tebe doma', who: 'Tereza V.', trade: 'Nehty', place: 'Ostrava',
+		form: 'Zakázka na IČO', pay: 'od 500 Kč', start: 'Večery a víkendy',
+		text: 'Přijedu s lampou i laky. Hodí se pro maminky s dětmi nebo před svatbou.',
+		points: ['Ostrava a okolí', 'Skupiny se slevou']
+	},
+	{
+		id: 'pronajem-mista-v-nehtovem-plzen', kind: 'firma', color: '#b5446e', mark: 'lak',
+		title: 'Pronájem místa v nehtovém salonu', who: 'Salon Perleť', trade: 'Nehty', place: 'Plzeň',
+		form: 'Zakázka na IČO', pay: '4 500 Kč měsíčně', start: 'Od února',
+		text: 'Volné místo pro samostatnou nehtařku. Voda, odsávání a Wi-Fi v ceně.',
+		points: ['Vlastní klíče', 'Stůl je připravený']
+	},
+	{
+		id: 'pedikerka-na-zkraceny-uvazek-olomouc', kind: 'firma', color: '#2a9d8f', mark: 'lak',
+		title: 'Pedikérka na zkrácený úvazek', who: 'Nohy v klidu', trade: 'Nehty', place: 'Olomouc',
+		form: 'Brigáda', pay: '200 Kč/h', start: 'Ihned',
+		text: 'Mokrá i přístrojová pedikúra, tři odpoledne v týdnu.',
+		points: ['Kurz pedikúry nutný', 'Klidné prostředí']
+	},
+	{
+		id: 'otevirame-salon-ve-dvou-liberec', kind: 'projekt', color: '#a855f7', mark: 'dum',
+		title: 'Otevíráme salon ve dvou, hledáme třetí', who: 'Salon Tři židle', trade: 'Nehty', place: 'Liberec',
+		form: 'Parťák do projektu', pay: 'Podíl na salonu', start: 'Od března',
+		text: 'Prostor máme, rekonstrukce běží. Hledáme kosmetičku nebo nehtařku, která půjde do společného nájmu.',
+		points: ['Smlouva předem', 'Nájem dělený třemi']
+	},
+	{
+		id: 'modelaz-nehtu-studentka-s-pardubice', kind: 'clovek', color: '#ffd0c2',
+		title: 'Modeláž nehtů, studentka s kurzem', who: 'Nikol H.', trade: 'Nehty', place: 'Pardubice',
+		form: 'Brigáda', pay: 'od 350 Kč', start: 'Pá a So',
+		text: 'Mám hotový kurz a sbírám praxi, proto nižší cena. Ukážu ti fotky svojí práce.',
+		points: ['Certifikát z kurzu', 'Materiál v ceně']
+	},
+	{
+		id: 'nehtarka-do-studia-v-ceske-budejovice', kind: 'firma', color: '#9d4edd', mark: 'lak',
+		title: 'Nehtařka do studia v nákupním centru', who: 'Nehty Jih', trade: 'Nehty', place: 'České Budějovice',
+		form: 'Hlavní poměr', pay: '30 000 Kč', start: 'Od února',
+		text: 'Krátký a dlouhý týden, klienti chodí i bez objednání.',
+		points: ['Proplacené školení', 'Zaměstnanecká sleva']
+	},
+	{
+		id: 'automechanik-do-rodinneho-servisu-hradec-kralove', kind: 'firma', color: '#1f7a5c', mark: 'klic', verified: true, rush: true,
+		title: 'Automechanik do rodinného servisu', who: 'Autoservis Havel', trade: 'Autoservis', place: 'Hradec Králové',
+		form: 'Hlavní poměr', pay: '38 000–46 000 Kč', start: 'Ihned',
+		text: 'Běžné opravy osobních aut, brzdy, podvozky, rozvody. Tři zvedáky, parta čtyř lidí.',
+		points: ['Bez víkendů', 'Nářadí firemní']
+	},
+	{
+		id: 'autoservis-ma-zitra-volny-brno', kind: 'clovek', color: '#ffb703', mark: 'klic', verified: true, pulse: true,
+		title: 'Autoservis má zítra volný zvedák', who: 'Servis U Nádraží', trade: 'Autoservis', place: 'Brno',
+		form: 'Zakázka na IČO', pay: '600 Kč/h', start: 'Ihned',
+		text: 'Výměna oleje, brzd a pneumatik, příprava na technickou. Cenu ti řekneme předem.',
+		points: ['Náhradní auto', 'Záruka na práci']
+	},
+	{
+		id: 'pneuservis-hleda-vypomoc-na-olomouc', kind: 'firma', color: '#343a40', mark: 'klic',
+		title: 'Pneuservis hledá výpomoc na sezónu', who: 'Pneu Morava', trade: 'Autoservis', place: 'Olomouc',
+		form: 'Brigáda', pay: '190 Kč/h', start: 'Březen a duben',
+		text: 'Přezouvání osobních aut, zaučíme za jeden den.',
+		points: ['Výplata každý týden', 'Od 18 let']
+	},
+	{
+		id: 'autolakyrnik-plzen', kind: 'firma', color: '#d00000', mark: 'klic', verified: true,
+		title: 'Autolakýrník', who: 'Lak a plech Vít', trade: 'Autoservis', place: 'Plzeň',
+		form: 'Hlavní poměr', pay: '45 000–55 000 Kč', start: 'Od února',
+		text: 'Lakování po nehodách i celých aut. Nová lakovací kabina.',
+		points: ['Praxe tři roky', 'Ochranné pomůcky']
+	},
+	{
+		id: 'mobilni-automechanik-prijedu-za-praha', kind: 'clovek', color: '#bde0fe',
+		title: 'Mobilní automechanik, přijedu za tebou', who: 'Patrik L.', trade: 'Autoservis', place: 'Praha',
+		form: 'Zakázka na IČO', pay: 'od 700 Kč/h', start: 'Ihned',
+		text: 'Vybitá baterie, brzdy, diagnostika. Opravím na parkovišti nebo u domu.',
+		points: ['Praha a okolí', 'Diagnostika běžných značek']
+	},
+	{
+		id: 'autoelektrikar-a-diagnostik-ostrava', kind: 'firma', color: '#4361ee', mark: 'jiskra', verified: true,
+		title: 'Autoelektrikář a diagnostik', who: 'Auto Volt', trade: 'Autoservis', place: 'Ostrava',
+		form: 'Hlavní poměr', pay: '42 000–50 000 Kč', start: 'Od března',
+		text: 'Hledání závad v elektronice, montáž tažných zařízení a kamer.',
+		points: ['Školení na elektromobily', 'Jedna směna']
+	},
+	{
+		id: 'renovujeme-stary-autobus-chybi-jihlava', kind: 'projekt', color: '#e76f51', mark: 'klic',
+		title: 'Renovujeme starý autobus, chybí mechanik', who: 'Bus na cesty', trade: 'Autoservis', place: 'Jihlava',
+		form: 'Parťák do projektu', pay: 'Místo na první cestě', start: 'Soboty od února',
+		text: 'Z autobusu bude pojízdná kavárna. Karoserie je hotová, motor potřebuje někoho, kdo mu rozumí.',
+		points: ['Krytá hala', 'Díly platíme']
+	},
+	{
+		id: 'cisteni-interieru-a-rucni-zlin', kind: 'clovek', color: '#a8dadc', mark: 'kapka',
+		title: 'Čištění interiéru a ruční mytí aut', who: 'Lesk u Petra', trade: 'Autoservis', place: 'Zlín',
+		form: 'Zakázka na IČO', pay: 'od 900 Kč', start: 'Po až So',
+		text: 'Tepování sedaček, ruční mytí, voskování. Auto vyzvednu a vrátím.',
+		points: ['Hotovo do druhého dne', 'Vyzvednutí po Zlíně']
+	},
+	{
+		id: 'absolvent-nebo-zacatecnik-do-usti-nad-labem', kind: 'firma', color: '#577590', mark: 'klic',
+		title: 'Absolvent nebo začátečník do autoservisu', who: 'Servis Labe', trade: 'Autoservis', place: 'Ústí nad Labem',
+		form: 'Hlavní poměr', pay: '27 000 Kč', start: 'Od července',
+		text: 'Naučíme tě všechno od oleje po rozvody. Nemusíš mít praxi, stačí zájem.',
+		points: ['Mistr na pracovišti', 'Příspěvek na řidičák']
 	}
 ];

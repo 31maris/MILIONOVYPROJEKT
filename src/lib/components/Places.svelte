@@ -17,7 +17,7 @@
 				const s = spot(l);
 				return !!s && s.region === pick.region && (!pick.town || l.place === pick.town);
 			})
-			.sort((a, b) => +!!b.boosted - +!!a.boosted)
+			.sort((a, b) => (b.boosted ? (b.power ?? 0) + 1 : 0) - (a.boosted ? (a.power ?? 0) + 1 : 0))
 	);
 	/* V obci bez nabídek se ukážou ty nejbližší. */
 	const near = $derived.by(() => {

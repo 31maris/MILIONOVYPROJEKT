@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Calc from '#lib/components/Calc.svelte';
+	import Climb from '#lib/components/Climb.svelte';
+	import Faq from '#lib/components/Faq.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import Listings from '#lib/components/Listings.svelte';
 	import Places from '#lib/components/Places.svelte';
@@ -12,12 +14,6 @@
 		{ title: 'Řekni, co potřebuješ', text: 'Firma popíše místo, projekt popíše záměr, člověk popíše, co umí. Stačí obor, místo, termín a odměna.' },
 		{ title: 'Vyber si protějšek', text: 'Filtruj podle oboru, místa a typu práce. U každé nabídky vidíš odměnu a začátek dřív, než někomu napíšeš.' },
 		{ title: 'Domluvte se napřímo', text: 'Ozvi se přímo u nabídky. Na podmínkách a platbě se domlouváte spolu, Spojka si ze zakázky nic nebere.' }
-	];
-	const faq = [
-		['Kolik stojí přidání nabídky?', 'Základní nabídka má být zdarma pro firmy, projekty i lidi. Platit se bude jen za větší viditelnost, tedy za topování a členství.'],
-		['Čím se liší firma a projekt?', 'Firma nabízí zaměstnání, brigádu nebo placenou zakázku. Projekt dává dohromady lidi kolem společné věci a odměnou může být i podíl.'],
-		['Můžu se nabídnout sám?', 'Ano. Vyber „Nabízím svoji práci“ a popiš, co umíš a kdy máš volno. Firmy a projekty se pak ozvou tobě.'],
-		['Co znamená ověřené IČO?', 'Že IČO patří tomu, kdo nabídku přidal. O kvalitě práce to samo o sobě nic neříká.']
 	];
 </script>
 
@@ -54,23 +50,8 @@
 	</ol>
 </section>
 
-<section class="wrap price" aria-labelledby="ph">
-	<h2 id="ph">Základ je zdarma</h2>
-	<div class="plans">
-		<div><h3>Start</h3><strong>0 Kč</strong><p>Přidání nabídky, hledání, ukládání a odpovědi bez omezení.</p></div>
-		<div><h3>Pro</h3><strong>Připravujeme</strong><p>Měsíční členství s topováním všech aktivních nabídek.</p></div>
-		<div><h3>VIP</h3><strong>Připravujeme</strong><p>Přednostní místo ve výpisu a zvýrazněný řádek.</p></div>
-	</div>
-</section>
-
-<section class="wrap faq" aria-labelledby="fh">
-	<h2 id="fh">Dobré vědět předem</h2>
-	<div>
-		{#each faq as [q, a] (q)}
-			<details name="faq"><summary>{q}</summary><p>{a}</p></details>
-		{/each}
-	</div>
-</section>
+<Climb />
+<Faq />
 
 <style>
 	section { padding-top: clamp(72px, 8vw, 120px); }
@@ -95,27 +76,8 @@
 	.say { border-radius: 18px 18px 18px 5px; }
 	.me { align-self: flex-end; background: var(--ink); color: #fff; border-radius: 18px 18px 5px 18px; }
 
-	.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
-	.plans > div { display: grid; gap: 6px; align-content: start; padding: 24px; border-radius: var(--r-l); border: 1.5px solid var(--line); }
-	.plans > div:first-child { border-color: var(--accent); }
-	.plans h3 { font-size: 1.05rem; }
-	.plans strong { font-size: 1.6rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
-	.plans div:first-child strong { color: var(--accent); }
-	.plans p { color: var(--muted); max-width: 36ch; }
-
-	.faq { display: grid; grid-template-columns: 1fr 1.9fr; gap: 24px 48px; padding-bottom: clamp(48px, 6vw, 88px); }
-	details { interpolate-size: allow-keywords; border-radius: var(--r-m); border: 1.5px solid var(--line); margin-bottom: 8px; transition: background-color 0.35s; }
-	details[open] { background: var(--tint); }
-	summary { list-style: none; cursor: pointer; padding: 16px 20px; font-size: 1.08rem; font-weight: 650; border-radius: var(--r-m); }
-	summary::-webkit-details-marker { display: none; }
-	summary:hover { color: var(--accent); }
-	details p { padding: 0 20px 20px; max-width: 62ch; }
-	details::details-content { height: 0; overflow: clip; transition: height 0.45s var(--ease), content-visibility 0.45s allow-discrete; }
-	details[open]::details-content { height: auto; }
-
 	@media (max-width: 860px) {
 		ol { flex-direction: column; }
 		li { height: auto; flex: none; gap: 18px; }
-		.plans, .faq { grid-template-columns: minmax(0, 1fr); }
 	}
 </style>

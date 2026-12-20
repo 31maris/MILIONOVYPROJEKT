@@ -18,7 +18,14 @@ export interface Listing {
 	color: string;
 	mark?: string;
 	verified?: boolean;
+	/** Topování: kolik šroubků denně (podle toho je pořadí) a do kdy. */
 	boosted?: boolean;
+	power?: number;
+	until?: number;
+	/** Doplňky za šroubky: barevný řádek, štítek Spěchá, pulzující bod na mapě. */
+	frame?: boolean;
+	rush?: boolean;
+	pulse?: boolean;
 	/** Obec mimo seznam měst: poloha a kraj. */
 	at?: [number, number];
 	region?: string;
@@ -52,12 +59,12 @@ export function freeText(days: number[]) {
 export const kinds: Record<Kind, { filter: string; one: string; verb: string; long: string; hint: string; contact: string }> = {
 	firma: { filter: 'Firmy', one: 'Firma', verb: 'Firma hledá', long: 'Hledám lidi do firmy', hint: 'Zaměstnání, brigáda nebo zakázka', contact: 'Mám zájem' },
 	projekt: { filter: 'Projekty', one: 'Projekt', verb: 'Projekt hledá', long: 'Sháním lidi do projektu', hint: 'Společná věc, třeba za podíl', contact: 'Chci se přidat' },
-	clovek: { filter: 'Lidé', one: 'Člověk', verb: 'Nabízí se', long: 'Nabízím svoji práci', hint: 'Řemeslo, výpomoc nebo celá parta', contact: 'Oslovit' }
+	clovek: { filter: 'Lidé', one: 'Nabízí se', verb: 'Nabízí se', long: 'Nabízím svoji práci', hint: 'Řemeslo, salon, servis i celá parta', contact: 'Oslovit' }
 };
 
 export const trades = [
 	'Stavba', 'Elektro', 'Voda a topení', 'Dřevo', 'Kov', 'Zahrada',
-	'Sklad', 'Výroba', 'Stěhování', 'Úklid', 'Gastro', 'Akce'
+	'Sklad', 'Výroba', 'Stěhování', 'Úklid', 'Gastro', 'Akce', 'Autoservis', 'Nehty'
 ];
 
 /** Barvy, ze kterých si inzerent vybere. */
@@ -79,7 +86,7 @@ export const forms = ['Hlavní poměr', 'Brigáda', 'Zakázka na IČO', 'Parťá
 /** Ukázkový obsah. Až přijde databáze, nahradí se dotazem na server. */
 const base: Listing[] = [
 	{
-		id: 'zednik-rekonstrukce-brno', kind: 'firma', color: '#e2502f', mark: 'cihly', boosted: true, verified: true,
+		id: 'zednik-rekonstrukce-brno', kind: 'firma', color: '#e2502f', mark: 'cihly', boosted: true, power: 15, verified: true,
 		title: 'Zedník na rekonstrukce bytů', who: 'Stavby Hrubeš', trade: 'Stavba', place: 'Brno',
 		form: 'Hlavní poměr', pay: '280–340 Kč/h', start: 'Od ledna',
 		text: 'Děláme rekonstrukce starších bytů v Brně. Hledáme zedníka, který zvládne příčky, omítky a obklady a nepotřebuje nad sebou nikoho stát. Jezdíme ve dvojicích, nářadí i auto jsou firemní.',
@@ -144,7 +151,7 @@ const base: Listing[] = [
 		points: ['Platný svářečský průkaz', 'Čtení výkresů', 'Pondělí až pátek, 6:00–14:30']
 	},
 	{
-		id: 'stavba-podia-festival', kind: 'projekt', color: '#6d4be0', mark: 'slunce', boosted: true,
+		id: 'stavba-podia-festival', kind: 'projekt', color: '#6d4be0', mark: 'slunce', boosted: true, power: 9,
 		title: 'Malý festival hledá partu na stavbu pódia', who: 'Louka Fest', trade: 'Akce', place: 'České Budějovice',
 		form: 'Brigáda', pay: '200 Kč/h a vstup', start: '18.–22. června',
 		text: 'Pátý ročník festivalu na louce. Potřebujeme šest lidí na stavbu pódia, stánků a oplocení a potom na úklid.',
@@ -173,7 +180,7 @@ const base: Listing[] = [
 		points: ['Směna 8:00–14:00', 'Stačí dva dny v týdnu', 'Oběd zdarma']
 	},
 	{
-		id: 'instalater-koupelny', kind: 'clovek', color: '#b9defa', boosted: true, verified: true,
+		id: 'instalater-koupelny', kind: 'clovek', color: '#b9defa', boosted: true, power: 7, verified: true,
 		title: 'Instalatér na koupelny a topení', who: 'Petr D.', trade: 'Voda a topení', place: 'Ostrava',
 		form: 'Zakázka na IČO', pay: 'od 600 Kč/h', start: 'Od 12. ledna',
 		text: 'Rozvody vody a odpadů, podlahové topení, výměny kotlů. Spolupracuji s obkladačem, takže zvládneme celou koupelnu.',

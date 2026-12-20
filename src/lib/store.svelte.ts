@@ -1,5 +1,6 @@
 import { browser } from '$app/env';
 import { colors, samples, type Kind, type Listing } from './data';
+import { DAILY, extras, FIRST, START, type Extra } from './bolts';
 import { spot } from './towns';
 
 function load<T>(key: string, fallback: T): T {
@@ -19,16 +20,35 @@ function save(key: string, value: unknown) {
 	}
 }
 
+const DAY = 864e5;
+const today = () => new Date().toLocaleDateString('sv');
+
 class Store {
 	own = $state<Listing[]>([]);
 	saved = $state<string[]>([]);
 	ready = $state(false);
 	all = $derived([...this.own, ...samples]);
+	/** Peněženka se šroubky. */
+	balance = $state(START);
+	log = $state<{ n: number; what: string }[]>([{ n: START, what: 'Na začátek' }]);
+	#day = $state('');
+	#first = false;
+	canClaim = $derived(this.ready && this.#day !== today());
 
 	/** Volá se až po hydrataci, aby se HTML ze serveru shodovalo s prohlížečem. */
 	init() {
 		if (this.ready) return;
-		this.own = load<Listing[]>('spojka:own', []).map((l) => ({ ...l, color: l.color ?? colors[0] }));
+		this.own = load<Listing[]>('spojka:own', []).map((l) => {
+			const until = l.until ?? Date.now() + 7 * DAY;
+			return { ...l, color: l.color ?? colors[0], ...(l.boosted && { boosted: until > Date.now(), until, power: l.power ?? 10 }) };
+		});
+		const w = load<{ balance: number; log: { n: number; what: string }[]; day: string; first: boolean } | null>('spojka:sroubky', null);
+		if (w) {
+			this.balance = w.balance;
+			this.log = w.log;
+			this.#day = w.day;
+			this.#first = w.first;
+		}
 		this.saved = load('spojka:saved', []);
 		this.ready = true;
 	}
@@ -38,14 +58,53 @@ class Store {
 	add(l: Listing) {
 		this.own = [l, ...this.own];
 		save('spojka:own', this.own);
+		if (!this.#first) {
+			this.#first = true;
+			this.earn(FIRST, 'Odměna za první nabídku');
+		}
 	}
 	remove(id: string) {
 		this.own = this.own.filter((l) => l.id !== id);
 		save('spojka:own', this.own);
 	}
-	boost(id: string) {
-		this.own = this.own.map((l) => (l.id === id ? { ...l, boosted: !l.boosted } : l));
+	#edit(id: string, change: Partial<Listing>) {
+		this.own = this.own.map((l) => (l.id === id ? { ...l, ...change } : l));
 		save('spojka:own', this.own);
+	}
+	earn(n: number, what: string) {
+		this.balance += n;
+		this.log = [{ n, what }, ...this.log].slice(0, 40);
+		save('spojka:sroubky', { balance: this.balance, log: this.log, day: this.#day, first: this.#first });
+	}
+	claim() {
+		if (!this.canClaim) return;
+		this.#day = today();
+		this.earn(DAILY, 'Denní dávka');
+	}
+	boost(id: string, days: number, power: number) {
+		if (this.balance < days * power) return;
+		this.#edit(id, { boosted: true, power, until: Date.now() + days * DAY });
+		this.earn(-days * power, `Topování: ${this.find(id)?.title}`);
+	}
+	/** Za celé nevyčerpané dny se šroubky vracejí, načatý den ne. */
+	refund(l: Listing) {
+		return l.boosted && l.until ? Math.max(0, Math.floor((l.until - Date.now()) / DAY)) * (l.power ?? 0) : 0;
+	}
+	unboost(id: string) {
+		const l = this.find(id);
+		if (!l) return;
+		const back = this.refund(l);
+		this.#edit(id, { boosted: false });
+		if (back) this.earn(back, `Vráceno: ${l.title}`);
+	}
+	extra(id: string, k: Extra) {
+		if (this.balance < extras[k].cost || this.find(id)?.[k]) return;
+		this.#edit(id, { [k]: true });
+		this.earn(-extras[k].cost, extras[k].name);
+	}
+	/** Kolikátá by nabídka byla mezi topovanými. Při stejné síle je výš ta novější. */
+	rank(id: string, power: number) {
+		return 1 + this.all.filter((l) => l.boosted && l.id !== id && (l.power ?? 0) > power).length;
 	}
 	toggle(id: string) {
 		this.saved = this.saved.includes(id) ? this.saved.filter((s) => s !== id) : [...this.saved, id];

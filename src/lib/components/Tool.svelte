@@ -47,6 +47,13 @@
 	{:else if trade === 'Gastro'}
 		<path d="M58 40l27-28" fill="none" stroke={wood} stroke-width="11" /><circle cx="38" cy="58" r="31" fill="#5a636f" /><circle cx="38" cy="58" r="25" fill={black} />
 		<path d="M25 49q6-9 16-6 13 1 13 13 1 14-13 16-9 2-13-5-10-6-3-18z" fill="#fff" /><circle cx="39" cy="57" r="8" fill={yellow} />
+	{:else if trade === 'Autoservis'}
+		<path d="M24 43l9-17q2-4 7-4h18q5 0 8 4l11 17z" fill={redDark} /><path d="M32 42l6-11q1-3 5-3h4v14zM52 28h5q4 0 6 3l7 11H52z" fill="#dff1fb" />
+		<path d="M14 42h64q9 2 9 12v9q0 5-5 5H13q-6 0-6-6V50q0-8 7-8z" fill={red} /><rect x="79" y="49" width="8" height="8" rx="3" fill={yellow} /><rect x="7" y="61" width="80" height="7" rx="3" fill={redDark} />
+		<circle cx="27" cy="68" r="12" fill={black} /><circle cx="27" cy="68" r="5.5" fill={steelLight} /><circle cx="67" cy="68" r="12" fill={black} /><circle cx="67" cy="68" r="5.5" fill={steelLight} />
+	{:else if trade === 'Nehty'}
+		<path d="M41 8q0-4 4-4h6q4 0 4 4l3 36H38z" fill={black} /><path d="M51 4q4 0 4 4l3 36h-7z" fill="#4a505b" /><rect x="35" y="41" width="26" height="8" rx="3" fill={steel} />
+		<path d="M34 48h28q14 6 14 20v12q0 12-12 12H32q-12 0-12-12V68q0-14 14-20z" fill="#f0528f" /><path d="M58 48h4q14 6 14 20v12q0 12-12 12h-8q8-3 8-14V68q0-13-6-20z" fill="#c22e69" /><path d="M30 66v12" fill="none" stroke="#ffc1d8" stroke-width="6" />
 	{:else}
 		<path d="M27 55l7 26q1 5 6 5h5q5 0 4-5l-5-22z" fill={black} /><path d="M22 36l46-21v60L22 58z" fill="#fff" /><path d="M22 47h46v28L22 58z" fill="#b4c0cd" />
 		<rect x="10" y="35" width="17" height="24" rx="7" fill={black} /><rect x="65" y="10" width="9" height="70" rx="4" fill={red} /><path d="M83 34q7 11 0 22" fill="none" stroke={yellow} stroke-width="5" />
