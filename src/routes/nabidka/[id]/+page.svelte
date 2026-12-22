@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import Booster from '#lib/components/Booster.svelte';
 	import Crew from '#lib/components/Crew.svelte';
 	import CzMap from '#lib/components/CzMap.svelte';
@@ -7,8 +7,10 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import Scene from '#lib/components/Scene.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import Tool from '#lib/components/Tool.svelte';
 	import { kinds, week } from '#lib/data.ts';
+	import { DEMO, NAME, slug } from '#lib/site.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { regionName, spot } from '#lib/towns.ts';
 	import type { PageProps } from './$types';
@@ -28,6 +30,9 @@
 			: []
 	);
 	const where = $derived(item ? spot(item) : null);
+	/** Z výpisu se vracíme krokem zpět, aby zůstala pozice i filtry. */
+	let back = $state(false);
+	afterNavigate((n) => (back = ['/', '/obor/[slug]', '/kraj/[slug]'].includes(n.from?.route.id ?? '')));
 	let hot = $state(-1);
 	const next = $derived(
 		{
@@ -47,15 +52,16 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{item ? `${item.title} | Spojka` : 'Nabídka | Spojka'}</title>
-	{#if item}<meta name="description" content="{item.place}, {item.pay}. {item.text.slice(0, 120)}" />{/if}
-</svelte:head>
+{#if item}
+	<Seo title="{item.title}, {item.place} | {NAME}" description="{item.place}, {item.pay}. {item.text}" noindex={DEMO || own} />
+{:else}
+	<Seo title="Nabídka | {NAME}" description="Tahle nabídka už tu není." noindex />
+{/if}
 
 {#if item}
 	<article class="wrap">
 		<div class="row">
-			<a class="btn soft" href="/#nabidky">Zpět na nabídky</a>
+			<a class="btn soft" href="/#nabidky" onclick={(e) => { if (back && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.back(); } }}>Zpět na nabídky</a>
 			<button class="btn soft" type="button" aria-pressed={saved} onclick={() => store.toggle(item.id)}>{saved ? 'Uloženo' : 'Uložit'}</button>
 		</div>
 		<div class="cols">
@@ -78,13 +84,13 @@
 				<h2>Jak to může proběhnout</h2>
 				<ol>{#each next as n (n)}<li>{n}</li>{/each}</ol>
 			</div>
-			<aside>
+			<aside id="ozvat">
 				<p class="pay">{item.pay}</p>
 				<dl>
-					<div><dt>Místo</dt><dd>{item.place}</dd></div>
+					<div><dt>Místo</dt><dd>{#if where}<a href="/kraj/{slug(where.region)}">{item.place}</a>{:else}{item.place}{/if}</dd></div>
 					<div><dt>Začátek</dt><dd>{item.start}</dd></div>
 					<div><dt>Typ práce</dt><dd>{item.form}</dd></div>
-					<div><dt>Obor</dt><dd>{item.trade}</dd></div>
+					<div><dt>Obor</dt><dd><a href="/obor/{slug(item.trade)}">{item.trade}</a></dd></div>
 					{#if item.verified}<div><dt>IČO</dt><dd>Ověřené</dd></div>{/if}
 				</dl>
 				<div class="cta">
@@ -106,6 +112,7 @@
 						</Morph>
 					{/if}
 				</div>
+				{#if DEMO && !own}<p class="demo">Ukázková nabídka. Kdo ji přidal, je vymyšlený.</p>{/if}
 				{#if where}<div class="map"><CzMap region={where.region} at={where.at} /><p>{item.place}{where.region === item.place ? '' : `, ${regionName(where.region)}`}</p></div>{/if}
 			</aside>
 		</div>
@@ -114,6 +121,7 @@
 			<h2 id="sh">Podobné nabídky</h2>
 			<ul class="rows">{#each similar as s (s.id)}<li><Job item={s} /></li>{/each}</ul>
 		</section>
+		{#if !own}<div class="quick"><p><strong>{item.pay}</strong>{item.place}</p><a class="btn" href="#ozvat">{kinds[item.kind].contact}</a></div>{/if}
 	</article>
 {:else if store.ready}
 	<div class="wrap none">
@@ -154,6 +162,9 @@
 	dl { margin: 16px 6px 22px; display: grid; gap: 10px; }
 	dl div { display: flex; justify-content: space-between; gap: 20px; }
 	dt { color: var(--muted); }
+	dd a { text-underline-offset: 4px; }
+	.demo { margin: 14px 6px 0; color: var(--muted); font-size: 1rem; line-height: 1.4; }
+	.quick { display: none; }
 	dd { margin: 0; font-weight: 600; text-align: right; }
 	.cta :global(.btn) { width: 100%; }
 	form { display: grid; gap: 14px; padding: 2px 4px 4px; }
@@ -168,5 +179,9 @@
 		.cols { grid-template-columns: minmax(0, 1fr); }
 		.crew { grid-template-columns: minmax(0, 1fr); }
 		aside { position: relative; top: 0; }
+		/* Na mobilu je kontakt až pod textem, proto ho drží lišta dole. */
+		.quick { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-inline: calc(-1 * var(--gut)); padding: 10px var(--gut); background: #fff; border-top: 1.5px solid var(--line); }
+		.quick p { min-width: 0; line-height: 1.3; color: var(--muted); }
+		.quick strong { display: block; color: var(--ink); }
 	}
 </style>

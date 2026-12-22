@@ -38,18 +38,18 @@ class Store {
 	/** Volá se až po hydrataci, aby se HTML ze serveru shodovalo s prohlížečem. */
 	init() {
 		if (this.ready) return;
-		this.own = load<Listing[]>('spojka:own', []).map((l) => {
+		this.own = load<Listing[]>('klapni:own', []).map((l) => {
 			const until = l.until ?? Date.now() + 7 * DAY;
 			return { ...l, color: l.color ?? colors[0], ...(l.boosted && { boosted: until > Date.now(), until, power: l.power ?? 10 }) };
 		});
-		const w = load<{ balance: number; log: { n: number; what: string }[]; day: string; first: boolean } | null>('spojka:sroubky', null);
+		const w = load<{ balance: number; log: { n: number; what: string }[]; day: string; first: boolean } | null>('klapni:sroubky', null);
 		if (w) {
 			this.balance = w.balance;
 			this.log = w.log;
 			this.#day = w.day;
 			this.#first = w.first;
 		}
-		this.saved = load('spojka:saved', []);
+		this.saved = load('klapni:saved', []);
 		this.ready = true;
 	}
 	find(id: string) {
@@ -57,7 +57,7 @@ class Store {
 	}
 	add(l: Listing) {
 		this.own = [l, ...this.own];
-		save('spojka:own', this.own);
+		save('klapni:own', this.own);
 		if (!this.#first) {
 			this.#first = true;
 			this.earn(FIRST, 'Odměna za první nabídku');
@@ -65,16 +65,16 @@ class Store {
 	}
 	remove(id: string) {
 		this.own = this.own.filter((l) => l.id !== id);
-		save('spojka:own', this.own);
+		save('klapni:own', this.own);
 	}
 	#edit(id: string, change: Partial<Listing>) {
 		this.own = this.own.map((l) => (l.id === id ? { ...l, ...change } : l));
-		save('spojka:own', this.own);
+		save('klapni:own', this.own);
 	}
 	earn(n: number, what: string) {
 		this.balance += n;
 		this.log = [{ n, what }, ...this.log].slice(0, 40);
-		save('spojka:sroubky', { balance: this.balance, log: this.log, day: this.#day, first: this.#first });
+		save('klapni:sroubky', { balance: this.balance, log: this.log, day: this.#day, first: this.#first });
 	}
 	claim() {
 		if (!this.canClaim) return;
@@ -108,7 +108,7 @@ class Store {
 	}
 	toggle(id: string) {
 		this.saved = this.saved.includes(id) ? this.saved.filter((s) => s !== id) : [...this.saved, id];
-		save('spojka:saved', this.saved);
+		save('klapni:saved', this.saved);
 	}
 }
 export const store = new Store();
@@ -122,11 +122,13 @@ class Filters {
 	form = $state('');
 	query = $state('');
 	saved = $state(false);
+	/** Rozbalený celý výpis. Drží se tady, aby přežil návrat z detailu. */
+	all = $state(false);
 
 	reset() {
 		this.kind = 'vse';
 		this.trade = this.place = this.form = this.query = '';
-		this.saved = false;
+		this.saved = this.all = false;
 	}
 }
 export const filters = new Filters();

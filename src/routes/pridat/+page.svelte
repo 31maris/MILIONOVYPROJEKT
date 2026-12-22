@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { bolts } from '#lib/bolts.ts';
 	import Job from '#lib/components/Job.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import Tool from '#lib/components/Tool.svelte';
 	import { colors, forms, kinds, onColor, trades, type Kind, type Listing } from '#lib/data.ts';
 	import { store } from '#lib/store.svelte.ts';
@@ -61,10 +62,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Přidat nabídku | Spojka</title>
-	<meta name="description" content="Přidej zdarma nabídku práce, projekt nebo svoje řemeslo." />
-</svelte:head>
+<Seo title="Přidat nabídku práce zdarma | Klapni" description="Hledáš lidi do firmy, parťáky do projektu, nebo nabízíš svoje řemeslo? Přidej nabídku zdarma, zabere to pár minut." />
 
 <div class="wrap">
 	<div class="sheet on-blue">

@@ -6,21 +6,30 @@
 	import Listings from '#lib/components/Listings.svelte';
 	import Places from '#lib/components/Places.svelte';
 	import Projects from '#lib/components/Projects.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import Tool from '#lib/components/Tool.svelte';
 	import Week from '#lib/components/Week.svelte';
+
+	import { NAME, SITE } from '#lib/site.ts';
 
 	let step = $state(0);
 	const steps: { title: string; text: string }[] = [
 		{ title: 'Řekni, co potřebuješ', text: 'Firma popíše místo, projekt popíše záměr, člověk popíše, co umí. Stačí obor, místo, termín a odměna.' },
 		{ title: 'Vyber si protějšek', text: 'Filtruj podle oboru, místa a typu práce. U každé nabídky vidíš odměnu a začátek dřív, než někomu napíšeš.' },
-		{ title: 'Domluvte se napřímo', text: 'Ozvi se přímo u nabídky. Na podmínkách a platbě se domlouváte spolu, Spojka si ze zakázky nic nebere.' }
+		{ title: 'Domluvte se napřímo', text: 'Ozvi se přímo u nabídky. Na podmínkách a platbě se domlouváte spolu, my si ze zakázky nic nebereme.' }
 	];
 </script>
 
-<svelte:head>
-	<title>Spojka: práce hledá ruce, ruce hledají práci</title>
-	<meta name="description" content="Firmy, projekty a lidé na jednom místě. Řemesla, stavby, sklady, zahrady, brigády i výpomoc po celé ČR." />
-</svelte:head>
+<Seo
+	title="Klapni: práce, brigády a řemeslníci v okolí"
+	description="Najdi práci, brigádu nebo řemeslníka ve svém okolí. Stavby, sklady, zahrady, autoservisy i nehtové salony po celé ČR. Přidání nabídky je zdarma."
+	data={{
+		'@graph': [
+			{ '@type': 'WebSite', '@id': `${SITE}/#web`, name: NAME, url: `${SITE}/`, inLanguage: 'cs', publisher: { '@id': `${SITE}/#org` } },
+			{ '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/`, logo: `${SITE}/icon-512.png` }
+		]
+	}}
+/>
 
 <Hero />
 <Listings />
@@ -30,7 +39,7 @@
 <Calc />
 
 <section class="wrap how" id="jak" aria-labelledby="jh">
-	<h2 id="jh">Tři kroky a jste spojení</h2>
+	<h2 id="jh">Tři kroky a klaplo to</h2>
 	<ol>
 		{#each steps as s, i (s.title)}
 			<li class={{ on: step === i }}>

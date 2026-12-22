@@ -1,17 +1,21 @@
+<script module lang="ts">
+	/* Přepínač je v hlavičce i v menu na mobilu, oba sdílejí jeden stav. */
+	const theme = $state({ mono: false });
+</script>
+
 <script lang="ts">
 	import { flushSync, onMount } from 'svelte';
 
-	let mono = $state(false);
 	let btn: HTMLButtonElement;
 	onMount(() => {
-		mono = document.documentElement.dataset.theme === 'mono';
+		theme.mono = document.documentElement.dataset.theme === 'mono';
 	});
 
 	function apply() {
-		flushSync(() => (mono = !mono));
-		document.documentElement.dataset.theme = mono ? 'mono' : 'blue';
+		flushSync(() => (theme.mono = !theme.mono));
+		document.documentElement.dataset.theme = theme.mono ? 'mono' : 'blue';
 		try {
-			localStorage.setItem('spojka:theme', mono ? 'mono' : 'blue');
+			localStorage.setItem('klapni:theme', theme.mono ? 'mono' : 'blue');
 		} catch {
 			/* Bez úložiště platí volba jen do zavření stránky. */
 		}
@@ -27,7 +31,7 @@
 	}
 </script>
 
-<button bind:this={btn} type="button" role="switch" aria-checked={mono} aria-label="Černobílý vzhled" title={mono ? 'Přepnout na modrou' : 'Přepnout na černobílou'} onclick={toggle}>
+<button bind:this={btn} type="button" role="switch" aria-checked={theme.mono} aria-label="Černobílý vzhled" title={theme.mono ? 'Přepnout na modrou' : 'Přepnout na černobílou'} onclick={toggle}>
 	<i class="b"></i><i class="k"></i>
 </button>
 

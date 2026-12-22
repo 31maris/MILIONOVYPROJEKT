@@ -4,6 +4,7 @@
 	import { fade } from 'svelte/transition';
 	import { forms, kinds, trades, type Kind } from '../data';
 	import { count, filters as f, match, store, type KindFilter } from '../store.svelte';
+	import { DEMO } from '../site';
 	import { regions } from '../towns';
 	import Choices from './Choices.svelte';
 	import Job from './Job.svelte';
@@ -14,17 +15,19 @@
 		...(Object.keys(kinds) as Kind[]).map((k): [KindFilter, string] => [k, kinds[k].filter])
 	];
 	const shown = $derived(store.all.filter((l) => match(l, f) && (!f.saved || store.saved.includes(l.id))));
-	let all = $state(false);
 	const tops = $derived(shown.filter((l) => l.boosted).sort((a, b) => (b.power ?? 0) - (a.power ?? 0)));
 	const rest = $derived(shown.filter((l) => !l.boosted));
-	const cut = $derived(all ? rest : rest.slice(0, 8));
+	const cut = $derived(f.all ? rest : rest.slice(0, 8));
 	const active = $derived(!!(f.trade || f.place || f.form || f.query || f.saved || f.kind !== 'vse'));
 	const index = $derived(tabs.findIndex(([k]) => k === f.kind));
 </script>
 
 <section class="wrap" id="nabidky" aria-labelledby="nh">
 	<div class="title">
-		<h2 id="nh">{f.saved ? 'Uložené nabídky' : 'Aktuální nabídky'}</h2>
+		<div>
+			<h2 id="nh">{f.saved ? 'Uložené nabídky' : 'Aktuální nabídky'}</h2>
+			{#if DEMO}<p class="sub">Zatím ukázkové. Firmy, lidé i ceny jsou vymyšlené.</p>{/if}
+		</div>
 		<label class="search">
 			<span>Hledat v nabídkách</span>
 			<input type="search" placeholder="Třeba truhlář Ostrava" bind:value={f.query} />
@@ -69,7 +72,7 @@
 			</ul>
 		{/if}
 		{#if rest.length > 8}
-			<button class="btn soft rest" type="button" onclick={() => (all = !all)}>{all ? 'Ukázat míň' : `Ukázat další ${count(rest.length - 8)}`}</button>
+			<button class="btn soft rest" type="button" onclick={() => (f.all = !f.all)}>{f.all ? 'Ukázat míň' : `Ukázat další ${count(rest.length - 8)}`}</button>
 		{/if}
 	{:else}
 		<div class="empty">

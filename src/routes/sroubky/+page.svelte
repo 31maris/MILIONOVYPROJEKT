@@ -3,6 +3,7 @@
 	import { Tween } from 'svelte/motion';
 	import { bolts, DAILY, extras, MAX, packs } from '#lib/bolts.ts';
 	import Bolt from '#lib/components/Bolt.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { store } from '#lib/store.svelte.ts';
 
 	const shown = Tween.of(() => store.balance, { duration: 700, easing: cubicOut });
@@ -16,10 +17,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Šroubky | Spojka</title>
-	<meta name="description" content="Kredity, za které nabídku posuneš nahoru a zvýrazníš na mapě." />
-</svelte:head>
+<Seo title="Šroubky | Klapni" description="Kredity, za které nabídku posuneš nahoru a zvýrazníš na mapě." noindex />
 
 <div class="wrap">
 	<div class="top">

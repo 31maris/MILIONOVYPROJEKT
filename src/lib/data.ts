@@ -14,7 +14,7 @@ export interface Listing {
 	start: string;
 	text: string;
 	points: string[];
-	/** Barva inzerenta. Spojka sama je bílo-modrá, barvy patří firmám a lidem. */
+	/** Barva inzerenta. Klapni samo je bílo-modrá, barvy patří firmám a lidem. */
 	color: string;
 	mark?: string;
 	verified?: boolean;
@@ -75,11 +75,6 @@ export function onColor(hex: string) {
 	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 	return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? '#10182c' : '#ffffff';
 }
-
-export const places = [
-	'Praha', 'Brno', 'Ostrava', 'Plzeň', 'Olomouc', 'Liberec',
-	'Hradec Králové', 'České Budějovice', 'Zlín', 'Celá ČR'
-];
 
 export const forms = ['Hlavní poměr', 'Brigáda', 'Zakázka na IČO', 'Parťák do projektu'];
 

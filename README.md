@@ -1,4 +1,4 @@
-# Spojka
+# Klapni
 
 Místo, kde se potkává fyzická práce s lidmi, kteří ji umějí. Nabídku může přidat firma, projekt i člověk.
 
@@ -16,6 +16,9 @@ Kontrola typů: `npm run check`. Ostrá verze: `npm run build`, výstup je ve sl
 ## Kde co je
 
 - `src/lib/data.ts`: druhy nabídek, obory, místa a ukázkové nabídky
+- `src/lib/site.ts`: název, hlavní adresa webu, texty stránek oborů a krajů, přepínač `DEMO`
+- `src/routes/obor` a `src/routes/kraj`: stránky pro vyhledávače, vykresluje je `Directory.svelte`
+- `src/lib/components/Seo.svelte`: titulek, popis, náhled při sdílení a strukturovaná data
 - `src/lib/store.svelte.ts`: filtry, ukládání, vyhledávání
 - `src/lib/components/Hero.svelte`: úvod s hledáním a stěnou s nářadím
 - `src/lib/components/Tool.svelte`: čtrnáct kreslených nářadí, jedno pro každý obor
@@ -35,6 +38,12 @@ Kontrola typů: `npm run check`. Ostrá verze: `npm run build`, výstup je ve sl
 - `src/lib/components/ThemeSwitch.svelte`: přepínač modrého a černobílého vzhledu
 - `src/app.css`: barvy obou vzhledů, písmo, tlačítka, přechody mezi stránkami
 - `docs/RESEARCH.md`: jak fungují podobné služby a co z toho plyne
+
+## SEO
+
+- Adresa webu je na jednom místě, `SITE` v `src/lib/site.ts`. Podle ní se tvoří kanonické odkazy, `sitemap.xml` i `robots.txt`.
+- Dokud je `DEMO = true`, detaily nabídek mají `noindex` a nejsou v sitemapě, protože jsou vymyšlené. Se skutečnými nabídkami přepni na `false` a doplň k nim strukturovaná data `JobPosting` s datem zveřejnění.
+- Ikony a `static/og.png` jsou hotové obrázky, při změně loga je potřeba je vytvořit znovu.
 
 ## Zdroje mapy
 

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import latin from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
 	import { flushSync, onMount } from 'svelte';
-	import { onNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Bolt from '#lib/components/Bolt.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
-	import { kinds, places, trades } from '#lib/data.ts';
+	import { kinds } from '#lib/data.ts';
+	import { regionTopics, tradeTopics } from '#lib/site.ts';
 	import { filters, morph, store } from '#lib/store.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -17,9 +17,17 @@
 
 	onMount(() => store.init());
 
+	/* Při otevření adresy s kotvou napřímo by plynulé posouvání přerušilo spouštění stránky. */
+	afterNavigate(({ type, to }) => {
+		if (type === 'enter' && to?.url.hash && scrollY < 10) document.getElementById(to.url.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+	});
+
 	onNavigate((nav) => {
-		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		if (nav.from?.url.pathname === nav.to?.url.pathname) return;
+		/* Plynulé posouvání je pro kotvy. Nová stránka i návrat mají být na místě hned. */
+		document.documentElement.style.scrollBehavior = 'auto';
+		nav.complete.finally(() => setTimeout(() => (document.documentElement.style.scrollBehavior = ''), 100));
+		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const from = nav.from?.params?.id;
 		const to = nav.to?.params?.id;
 		flushSync(() => (morph.id = from && to ? '' : (to ?? from ?? '')));
@@ -32,26 +40,29 @@
 		});
 	});
 
-	function show(what: Partial<Pick<typeof filters, 'saved' | 'trade' | 'place'>> = {}) {
+	function show(what: { saved?: boolean } = {}) {
 		filters.reset();
 		Object.assign(filters, what);
 	}
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+	<link rel="manifest" href="/manifest.webmanifest" />
 	<link rel="preload" href={latin} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
 
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 
 <header class="wrap">
-	<a class="logo" href="/" aria-label="Spojka, úvodní stránka">
+	<a class="logo" href="/" aria-label="Klapni, úvodní stránka">
 		<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-			<path class="l" fill="var(--accent)" d="M0 6a6 6 0 0 1 6-6h9v10h3a6 6 0 0 1 0 12h-3v10H6a6 6 0 0 1-6-6z" />
-			<path class="r" fill="var(--soft)" d="M18 0h8a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6h-8v-7a9 9 0 0 0 0-18z" />
+			<path fill="var(--accent)" d="M0 6a6 6 0 0 1 6-6h4v32H6a6 6 0 0 1-6-6zM12.500 17H20.700L32 32H23.500z" />
+			<path class="r" fill="var(--soft)" d="M12.500 15H20.700L32 0H23.500z" />
 		</svg>
-		Spojka
+		Klapni
 	</a>
 	<nav aria-label="Hlavní">
 		<a class="link how" href="/#nabidky" onclick={() => show()}>Nabídky</a>
@@ -60,7 +71,7 @@
 		<a class="link how" href="/#jak">Jak to funguje</a>
 		<a class="link saved" href="/#nabidky" onclick={() => show({ saved: true })}>Uložené{#if store.saved.length}&nbsp;<b>{store.saved.length}</b>{/if}</a>
 		<a class="bolts" href="/sroubky" aria-label="Šroubky: {store.balance}"><Bolt size={24} turn={store.balance * 6} />{store.balance}</a>
-		<ThemeSwitch />
+		<span class="theme"><ThemeSwitch /></span>
 		{#if !adding}
 			<Morph label="Přidat nabídku" short="Přidat" tone="blue" width={340} name="add" right>
 				<ul class="kinds">
@@ -68,6 +79,21 @@
 				</ul>
 			</Morph>
 		{/if}
+		<div class="menu">
+			<Morph label="Menu" short="Menu" width={300} right>
+				{#snippet children(close)}
+					<ul class="pages">
+						<li><a href="/#nabidky" onclick={() => { show(); close(); }}>Nabídky</a></li>
+						<li><a href="/#projekty" onclick={close}>Projekty</a></li>
+						<li><a href="/#mapa" onclick={close}>Mapa</a></li>
+						<li><a href="/#jak" onclick={close}>Jak to funguje</a></li>
+						<li><a href="/#nabidky" onclick={() => { show({ saved: true }); close(); }}>Uložené <b>{store.saved.length || ''}</b></a></li>
+						<li><a href="/sroubky" onclick={close}>Šroubky <b>{store.balance}</b></a></li>
+						<li class="look"><span>Barva webu</span><ThemeSwitch /></li>
+					</ul>
+				{/snippet}
+			</Morph>
+		</div>
 	</nav>
 </header>
 
@@ -80,11 +106,11 @@
 			<a class="btn light" href="/pridat">Přidat nabídku zdarma</a>
 		</div>
 		<div class="links">
-			<nav aria-label="Obory"><h2>Obory</h2><ul class="two">{#each trades as t (t)}<li><a href="/#nabidky" onclick={() => show({ trade: t })}>{t}</a></li>{/each}</ul></nav>
-			<nav aria-label="Města"><h2>Města</h2><ul class="two">{#each places.slice(0, -1) as p (p)}<li><a href="/#nabidky" onclick={() => show({ place: p })}>{p}</a></li>{/each}</ul></nav>
-			<nav aria-label="Spojka"><h2>Spojka</h2><ul><li><a href="/#projekty">Projekty</a></li><li><a href="/#mapa">Mapa</a></li><li><a href="/#jak">Jak to funguje</a></li><li><a href="/sroubky">Šroubky</a></li><li><a href="/#nabidky" onclick={() => show({ saved: true })}>Uložené</a></li></ul></nav>
+			<nav aria-label="Obory"><h2>Obory</h2><ul class="two">{#each tradeTopics as t (t.slug)}<li><a href="/obor/{t.slug}">{t.name}</a></li>{/each}</ul></nav>
+			<nav aria-label="Kraje"><h2>Kraje</h2><ul class="two">{#each regionTopics as t (t.slug)}<li><a href="/kraj/{t.slug}">{t.name}</a></li>{/each}</ul></nav>
+			<nav aria-label="Klapni"><h2>Klapni</h2><ul><li><a href="/#projekty">Projekty</a></li><li><a href="/#mapa">Mapa</a></li><li><a href="/#jak">Jak to funguje</a></li><li><a href="/sroubky">Šroubky</a></li><li><a href="/#nabidky" onclick={() => show({ saved: true })}>Uložené</a></li></ul></nav>
 		</div>
-		<p class="end"><span>Spojka. Fyzická práce a lidé, kteří ji umějí.</span><span>Prototyp s ukázkovými nabídkami.</span></p>
+		<p class="end"><span>Klapni. Fyzická práce a lidé, kteří ji umějí.</span><span>Prototyp s ukázkovými nabídkami.</span></p>
 	</div>
 </footer>
 
@@ -94,9 +120,10 @@
 	header { display: flex; align-items: center; justify-content: space-between; min-height: 76px; }
 	.logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 750; font-stretch: 110%; letter-spacing: -0.03em; text-decoration: none; }
 	.logo svg { overflow: visible; }
-	.logo path { transition: transform 0.45s var(--spring); }
-	.logo:hover .l { transform: translateX(-3px); }
-	.logo:hover .r { transform: translateX(5px); }
+	/* Horní rameno K se odklopí a zaklapne. */
+	.logo .r { transform-origin: 13px 15px; }
+	.logo:hover .r { animation: clap 0.5s; }
+	@keyframes clap { 35% { transform: rotate(-32deg); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); } 65% { transform: rotate(0); } 80% { transform: rotate(-6deg); } }
 	nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); }
 	.link { text-decoration: none; font-weight: 550; padding: 12px 0; }
 	.link:hover { color: var(--accent); }
@@ -108,6 +135,13 @@
 	.kinds a:hover { background: var(--well-2); }
 	.kinds a:focus-visible { outline-color: #fff; outline-offset: -3px; }
 	.kinds strong { display: block; font-size: 1.1rem; font-weight: 650; }
+	.menu { display: none; }
+	.pages a, .look { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 8px; border-radius: var(--r-s); font-size: 1.1rem; font-weight: 600; text-decoration: none; }
+	.pages a:hover { background: var(--tint-2); }
+	.pages b { color: var(--accent); }
+	.look { display: none; }
+	.look :global(button) { background: #fff; }
+	.look :global(button::before) { background: var(--tint-2); }
 	footer { margin-top: 24px; padding-block: clamp(40px, 5vw, 64px) 28px; background: radial-gradient(circle, var(--wall-dot) 2px, transparent 2.5px) 0 0 / 26px 26px var(--accent); color: #fff; }
 	footer :global(:focus-visible) { outline-color: #fff; }
 	.call { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
@@ -120,14 +154,14 @@
 	.links a, .end span { background: var(--accent); }
 	.links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 	.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 32px; margin-top: 44px; font-size: 1rem; }
-	@media (max-width: 1140px) { .how { display: none; } }
+	@media (max-width: 1140px) { .how { display: none; } .menu { display: flex; } }
 	@media (max-width: 720px) {
 		.links { grid-template-columns: minmax(0, 1fr); }
 		header { min-height: 72px; }
 		header { gap: 10px; }
 		header nav { gap: 9px; }
 		.logo { font-size: 1.1rem; gap: 7px; }
-		.saved { display: none; }
-		.bolts { gap: 5px; }
+		header .link, .bolts, .theme { display: none; }
+		.look { display: flex; }
 	}
 </style>
