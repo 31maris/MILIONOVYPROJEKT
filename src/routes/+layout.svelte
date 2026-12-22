@@ -5,6 +5,7 @@
 	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Bolt from '#lib/components/Bolt.svelte';
+	import Mark from '#lib/components/Mark.svelte';
 	import Morph from '#lib/components/Morph.svelte';
 	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
 	import { kinds } from '#lib/data.ts';
@@ -58,10 +59,7 @@
 
 <header class="wrap">
 	<a class="logo" href="/" aria-label="Klapni, úvodní stránka">
-		<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-			<path fill="var(--accent)" d="M0 6a6 6 0 0 1 6-6h4v32H6a6 6 0 0 1-6-6zM12.500 17H20.700L32 32H23.500z" />
-			<path class="r" fill="var(--soft)" d="M12.500 15H20.700L32 0H23.500z" />
-		</svg>
+		<Mark />
 		Klapni
 	</a>
 	<nav aria-label="Hlavní">
@@ -119,11 +117,6 @@
 	.skip:focus { top: 12px; }
 	header { display: flex; align-items: center; justify-content: space-between; min-height: 76px; }
 	.logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 750; font-stretch: 110%; letter-spacing: -0.03em; text-decoration: none; }
-	.logo svg { overflow: visible; }
-	/* Horní rameno K se odklopí a zaklapne. */
-	.logo .r { transform-origin: 13px 15px; }
-	.logo:hover .r { animation: clap 0.5s; }
-	@keyframes clap { 35% { transform: rotate(-32deg); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); } 65% { transform: rotate(0); } 80% { transform: rotate(-6deg); } }
 	nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); }
 	.link { text-decoration: none; font-weight: 550; padding: 12px 0; }
 	.link:hover { color: var(--accent); }
