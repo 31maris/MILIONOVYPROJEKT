@@ -14,6 +14,8 @@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+	/** Na stránce oboru nebo nabídky je v logu dílek toho oboru. */
+	const here = $derived((page.data.topic?.value ?? page.data.sample?.trade ?? '') as string);
 	const adding = $derived(page.route.id === '/pridat');
 
 	onMount(() => store.init());
@@ -59,8 +61,7 @@
 
 <header class="wrap">
 	<a class="logo" href="/" aria-label="Klapni, úvodní stránka">
-		<Mark />
-		Klapni
+		<span class="word" aria-hidden="true"><Mark trade={here} />lapn<i>ı</i></span>
 	</a>
 	<nav aria-label="Hlavní">
 		<a class="link how" href="/#nabidky" onclick={() => show()}>Nabídky</a>
@@ -100,7 +101,7 @@
 <footer>
 	<div class="wrap">
 		<div class="call">
-			<p>Máš práci, nebo ruce?</p>
+			<div class="ask"><Mark size={104} tour={5} /><p>Máš práci, nebo ruce?</p></div>
 			<a class="btn light" href="/pridat">Přidat nabídku zdarma</a>
 		</div>
 		<div class="links">
@@ -116,7 +117,13 @@
 	.skip { position: absolute; left: 16px; top: -80px; z-index: 50; background: var(--accent); color: #fff; padding: 12px 20px; border-radius: var(--r-b); }
 	.skip:focus { top: 12px; }
 	header { display: flex; align-items: center; justify-content: space-between; min-height: 76px; }
-	.logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 750; font-stretch: 110%; letter-spacing: -0.03em; text-decoration: none; }
+	.logo { display: flex; align-items: center; min-height: 44px; text-decoration: none; --fs: 2.35rem; }
+	/* K je kresba vysoká jako verzálka, tečka nad i je stejný dílek jako ten v K. */
+	.word { display: inline-flex; align-items: baseline; font-size: var(--fs); font-weight: 800; font-stretch: 108%; letter-spacing: -0.045em; line-height: 1; }
+	.word :global(svg) { width: 0.729em; height: 0.729em; margin-right: 0.07em; }
+	.word i { position: relative; font-style: normal; }
+	.word i::after { content: ''; position: absolute; left: 50%; bottom: 0.69em; width: 0.25em; height: 0.25em; margin-left: -0.125em; border-radius: 50%; background: var(--soft); }
+	.ask { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); --k: #fff; }
 	nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); }
 	.link { text-decoration: none; font-weight: 550; padding: 12px 0; }
 	.link:hover { color: var(--accent); }
@@ -153,7 +160,8 @@
 		header { min-height: 72px; }
 		header { gap: 10px; }
 		header nav { gap: 9px; }
-		.logo { font-size: 1.1rem; gap: 7px; }
+		.logo { --fs: 2.05rem; }
+		.ask :global(svg) { width: 76px; height: 76px; }
 		header .link, .bolts, .theme { display: none; }
 		.look { display: flex; }
 	}

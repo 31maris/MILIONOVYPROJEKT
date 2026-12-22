@@ -4,6 +4,7 @@
 	import { DEMO, NAME, SITE, type Topic } from '../site';
 	import { towns } from '../towns';
 	import Job from './Job.svelte';
+	import Mark from './Mark.svelte';
 	import Seo from './Seo.svelte';
 	import Tool from './Tool.svelte';
 
@@ -41,7 +42,7 @@
 			{#if cities.length}<p class="cities">Města v nabídce: {cities.join(', ')}.</p>{/if}
 			<div class="go"><a class="btn" href={add}>Přidat nabídku zdarma</a><a class="btn soft" href="/#nabidky" onclick={toList}>Filtrovat ve výpisu</a></div>
 		</div>
-		{#if isTrade}<div class="tool"><Tool trade={topic.value} size={150} /></div>{/if}
+		{#if isTrade}<div class="tool"><Mark trade={topic.value} size={280} /></div>{/if}
 	</div>
 
 	<section aria-labelledby="lh">
@@ -76,7 +77,8 @@
 	.lead { margin-top: 18px; font-size: 1.15rem; color: var(--muted); max-width: 56ch; }
 	.cities { margin-top: 10px; max-width: 56ch; color: var(--muted); }
 	.go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-	.tool { --ts: var(--tint-2); display: grid; place-items: center; flex: none; width: clamp(200px, 26vw, 300px); aspect-ratio: 1; border-radius: var(--r-l); background: var(--tint); }
+	.tool { flex: none; margin-right: clamp(0px, 4vw, 56px); }
+	.tool :global(svg) { width: clamp(200px, 24vw, 280px); height: auto; }
 	section { padding-top: clamp(48px, 5vw, 72px); }
 	section h2 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); }
 	.bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 16px; }
@@ -89,5 +91,5 @@
 	.others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 	.others a { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 16px; border-radius: var(--r-b); background: var(--tint); font-weight: 600; text-decoration: none; transition: background-color 0.2s; }
 	.others a:hover { background: var(--tint-2); }
-	@media (max-width: 720px) { .tool { display: none; } }
+	@media (max-width: 720px) { .head { flex-direction: column-reverse; align-items: flex-start; gap: 24px; } .tool :global(svg) { width: 128px; } }
 </style>

@@ -18,6 +18,7 @@ Kontrola typů: `npm run check`. Ostrá verze: `npm run build`, výstup je ve sl
 - `src/lib/data.ts`: druhy nabídek, obory, místa a ukázkové nabídky
 - `src/lib/site.ts`: název, hlavní adresa webu, texty stránek oborů a krajů, přepínač `DEMO`
 - `src/routes/obor` a `src/routes/kraj`: stránky pro vyhledávače, vykresluje je `Directory.svelte`
+- `src/lib/components/Mark.svelte` a `src/lib/pieces.ts`: značka K a kreslené dílky všech oborů, které do ní zaklapnou
 - `src/lib/components/Seo.svelte`: titulek, popis, náhled při sdílení a strukturovaná data
 - `src/lib/store.svelte.ts`: filtry, ukládání, vyhledávání
 - `src/lib/components/Hero.svelte`: úvod s hledáním a stěnou s nářadím
